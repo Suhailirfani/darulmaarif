@@ -360,7 +360,7 @@
                                           {% endif %}
                                       </td>
                                       <td class="text-end text-nowrap">
-                                          <button type="button" onclick="sendWhatsAppMessage('{{ reg.mobile }}', '{{ reg.name|escapejs }}', '{{ reg.application_number }}', '{{ reg.is_paid }}')" class="btn btn-outline-success btn-sm rounded-circle py-0 px-1 me-1" title="Send WhatsApp Message" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-color: #25D366; color: #25D366;">
+                                          <button type="button" onclick="sendWhatsAppMessage('{{ reg.mobile }}', '{{ reg.name|escapejs }}', '{{ reg.application_number }}', '{{ reg.is_paid }}', '{{ reg.course.title_ml|default:reg.course.title|default:"അൽ മർഅ ഓൺലൈൻ ദർസ്"|escapejs }}', '{{ reg.course.slug|default:"al-mara"|escapejs }}', '{{ reg.course.fee|default:"400" }}', '{{ reg.has_existing_account }}')" class="btn btn-outline-success btn-sm rounded-circle py-0 px-1 me-1" title="Send WhatsApp Message" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-color: #25D366; color: #25D366;">
                                               <i class="bi bi-whatsapp" style="font-size: 0.85rem;"></i>
                                           </button>
                                           <a href="{% url 'admin_print_registration' reg.id %}" target="_blank" class="btn btn-outline-success btn-sm rounded-circle py-0 px-1 me-1" title="Print Applicant Slip" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;">
@@ -845,32 +845,44 @@
 {% block scripts %}
 <script>
     // Construct and open WhatsApp chat to applicant
-    function sendWhatsAppMessage(mobile, name, appNo, isPaid) {
+    function sendWhatsAppMessage(mobile, name, appNo, isPaid, courseName, courseSlug, courseFee, hasExistingAccount) {
+        const displayCourse = courseName || "അൽ മർഅ ഓൺലൈൻ ദർസ്";
+        const displayFee = courseFee || "400";
+        const isExisting = (hasExistingAccount === 'True');
+        const passwordLineMl = isExisting
+            ? "പാസ്വേഡ്: നിങ്ങളുടെ നിലവിലുള്ള (ആദ്യത്തെ കോഴ്സിന്റെ) പാസ്‌വേഡ് തന്നെ ഉപയോഗിച്ച് ലോഗിൻ ചെയ്യുക."
+            : `പാസ്വേഡ്: APP-${appNo}`;
+        const passwordLineEn = isExisting
+            ? "Password: Please sign in using your existing (first course) password."
+            : `Password: APP-${appNo}`;
+        const groupSection = (!courseSlug || courseSlug === 'al-mara')
+            ? `കോഴ്സ് സംബന്ധമായ വിവരങ്ങളും അറിയിപ്പുകളും ലഭ്യമാകുന്നതിനായി താഴെ പറയുന്ന ഔദ്യോഗിക വാട്സാപ്പ് ഗ്രൂപ്പിൽ ജോയിൻ ചെയ്യുക:\nhttps://chat.whatsapp.com/Cp6Jh0dZx9EDGC6n9agNlB\n\n`
+            : "";
+
         let message = "";
         if (isPaid === 'True') {
             message = `പ്രിയപ്പെട്ട ${name},\n` +
-                      `അൽ മർഅ ഓൺലൈൻ ദർസ് രജിസ്ട്രേഷൻ വിജയകരമായി പൂർത്തിയായിരിക്കുന്നു.\n` +
+                      `${displayCourse} രജിസ്ട്രേഷൻ വിജയകരമായി പൂർത്തിയായിരിക്കുന്നു.\n` +
                       `അപേക്ഷാ നമ്പർ: APP-${appNo}\n` +
                       `യൂസർ നെയിം: ${mobile}\n` +
-                      `പാസ്വേഡ്: APP-${appNo}\n\n` +
-                      `കോഴ്സ് സംബന്ധമായ വിവരങ്ങളും അറിയിപ്പുകളും ലഭ്യമാകുന്നതിനായി താഴെ പറയുന്ന ഔദ്യോഗിക വാട്സാപ്പ് ഗ്രൂപ്പിൽ ജോയിൻ ചെയ്യുക:\n` +
-                      `https://chat.whatsapp.com/Cp6Jh0dZx9EDGC6n9agNlB\n\n` +
+                      `${passwordLineMl}\n\n` +
+                      groupSection +
                       `നിങ്ങളുടെ അപേക്ഷാ നമ്പർ എപ്പോഴും സൂക്ഷിച്ചു വെക്കുക.\n\n` +
                       `Registration Successful!\n` +
                       `Username: ${mobile}\n` +
-                      `Password: APP-${appNo}`;
+                      `${passwordLineEn}`;
         } else {
             message = `പ്രിയപ്പെട്ട ${name},\n` +
-                      `അൽ മർഅ ഓൺലൈൻ ദർസിലേക്കുള്ള നിങ്ങളുടെ രജിസ്ട്രേഷൻ അപേക്ഷ ലഭിച്ചിട്ടുണ്ട്. എന്നാൽ നിങ്ങളുടെ പേയ്‌മെന്റ് പൂർത്തിയായിട്ടില്ല.\n\n` +
+                      `${displayCourse} കോഴ്സിലേക്കുള്ള നിങ്ങളുടെ രജിസ്ട്രേഷൻ അപേക്ഷ ലഭിച്ചിട്ടുണ്ട്. എന്നാൽ നിങ്ങളുടെ പേയ്‌മെന്റ് പൂർത്തിയായിട്ടില്ല.\n\n` +
                       `അപേക്ഷാ നമ്പർ: APP-${appNo}\n` +
                       `യൂസർ നെയിം: ${mobile}\n` +
-                      `പാസ്വേഡ്: APP-${appNo}\n\n` +
+                      `${passwordLineMl}\n\n` +
                       `ഫീസ് വിവരങ്ങൾ:\n` +
-                      `• ആകെ തുക: ₹400\n\n` +
+                      `• ആകെ തുക: ₹${displayFee}\n\n` +
                       `ദയവായി എത്രയും വേഗം പേയ്‌മെന്റ് പൂർത്തിയാക്കി അതിന്റെ സ്ക്രീൻഷോട്ട് ഇതേ നമ്പറിലേക്ക് അയക്കുക.\n\n` +
                       `Your registration is received, but payment is pending. Please complete the payment and send the screenshot.\n` +
                       `Username: ${mobile}\n` +
-                      `Password: APP-${appNo}`;
+                      `${passwordLineEn}`;
         }
         
         let cleanMobile = mobile.replace(/[^0-9]/g, '');

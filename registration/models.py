@@ -108,6 +108,29 @@ class Registration(models.Model):
                 pass
         return self.student_profiles.first()
 
+    @property
+    def has_existing_account(self):
+        """Return True if this mobile/user already has an account from an earlier course registration."""
+        q = models.Q(mobile=self.mobile)
+        if self.user_id:
+            q |= models.Q(user_id=self.user_id)
+        other_paid_qs = Registration.objects.filter(q, is_paid=True)
+        if self.pk:
+            other_paid_qs = other_paid_qs.exclude(pk=self.pk)
+
+        if not self.is_paid:
+            return other_paid_qs.exists() or User.objects.filter(username=self.mobile).exists()
+
+        if not other_paid_qs.exists():
+            return False
+
+        # Student has multiple paid courses: check whether their account password differs from this course's APP-XXX
+        user = self.user or User.objects.filter(username=self.mobile).first()
+        if user and self.application_num:
+            if not user.check_password(f"APP-{self.application_number}"):
+                return True
+        return other_paid_qs.filter(id__lt=self.pk).exists() if self.pk else False
+
     def save(self, *args, **kwargs):
         if not self.course_id:
             default_c = Course.objects.filter(slug='al-mara').first() or Course.objects.first()

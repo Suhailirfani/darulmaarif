@@ -552,3 +552,48 @@ class RegistrationEditTestCase(TestCase):
 
         dash_c = self.client.get(f"{reverse('admin_dashboard')}?course=al-mara")
         self.assertEqual(dash_c.status_code, 200)
+
+
+    def test_existing_account_password_message_for_repeat_registration(self):
+        from registration.models import Course
+
+        course_b = Course.objects.create(
+            title="New Course", title_ml="പുതിയ കോഴ്സ്", slug='new-course', code='NEW', fee=500, is_active=True, is_registration_open=True
+        )
+
+        # First registration (Al Mar'a) should NOT be flagged as existing account
+        self.assertFalse(self.reg.has_existing_account)
+        succ1 = self.client.get(reverse('register_success', args=[self.reg.pk]))
+        self.assertEqual(succ1.status_code, 200)
+        self.assertNotContains(succ1, 'ആദ്യത്തെ കോഴ്സിൽ ഉപയോഗിച്ചിരുന്ന അതേ പാസ്‌വേഡ്')
+
+        # Second registration with same mobile (unpaid first) -> flagged as existing account
+        reg2 = Registration.objects.create(
+            course=course_b,
+            name=self.reg.name,
+            house_name=self.reg.house_name,
+            place=self.reg.place,
+            post=self.reg.post,
+            pin_code=self.reg.pin_code,
+            district=self.reg.district,
+            mobile=self.reg.mobile,
+            whatsapp=self.reg.whatsapp,
+            is_paid=False,
+        )
+        self.assertTrue(reg2.has_existing_account)
+        succ2 = self.client.get(reverse('register_success', args=[reg2.pk]))
+        self.assertEqual(succ2.status_code, 200)
+        self.assertContains(succ2, 'ആദ്യത്തെ കോഴ്സിൽ ഉപയോഗിച്ചിരുന്ന അതേ പാസ്‌വേഡ്')
+
+        # After admin approves payment for second course -> still flagged as existing account
+        reg2.is_paid = True
+        reg2.save()
+        reg2.refresh_from_db()
+        self.assertTrue(reg2.has_existing_account)
+        self.assertFalse(self.reg.has_existing_account)
+
+        # Admin dashboard passes 'True' for reg2 WhatsApp message
+        self.client.login(username='admin_test', password='password123')
+        dash = self.client.get(f"{reverse('admin_dashboard')}?course=new-course")
+        self.assertEqual(dash.status_code, 200)
+        self.assertContains(dash, "'True')")

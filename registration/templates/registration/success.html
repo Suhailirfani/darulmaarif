@@ -14,6 +14,17 @@
                     <h5 class="mb-1 text-dark">Your Application Number is:</h5>
                     <h3 class="mb-0 fw-bold" style="color: #4d0b5a;">APP-{{ reg.application_number }}</h3>
                 </div>
+
+                {% if reg.has_existing_account %}
+                <div class="alert alert-info rounded-4 p-3 mb-4 text-start border-0 shadow-sm" style="font-family: 'Anek Malayalam', sans-serif; background-color: #eff6ff; border-left: 5px solid #2563eb !important;">
+                    <h6 class="fw-bold mb-1" style="color: #1d4ed8;"><i class="bi bi-key-fill me-1"></i> ലോഗിൻ വിവരം (Login Information)</h6>
+                    <p class="mb-0 text-dark small" style="line-height: 1.6;">
+                        ഈ മൊബൈൽ നമ്പറിൽ നിങ്ങൾക്ക് ഇതിനകം അക്കൗണ്ട് നിലവിലുണ്ട്. പേയ്‌മെന്റ് സ്ഥിരീകരിച്ച ശേഷം <strong>നിങ്ങളുടെ ആദ്യത്തെ കോഴ്സിൽ ഉപയോഗിച്ചിരുന്ന അതേ പാസ്‌വേഡ് തന്നെ ഉപയോഗിച്ച് ലോഗിൻ ചെയ്യുക</strong>.
+                        <br>
+                        <em class="text-muted">An account already exists for this mobile number. Please sign in using your existing (first course) password to access all your courses.</em>
+                    </p>
+                </div>
+                {% endif %}
                 
                 {% if not reg.is_paid and not reg.screenshot %}
                 <!-- No screenshot uploaded, payment pending -->

@@ -39,7 +39,47 @@
                             <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
                         </button>
                     </div>
+                    <div class="text-center mt-3">
+                        <button type="button" class="btn btn-link btn-sm text-decoration-none fw-semibold" style="color: #4d0b5a;" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal" onclick="prefillForgotMobile()">
+                            <i class="bi bi-key me-1"></i> Forgot Password? (പാസ്‌വേഡ് മറന്നുപോയോ?)
+                        </button>
+                    </div>
                 </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Forgot Password WhatsApp Request Modal -->
+<div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-0 pb-0">
+                <div>
+                    <h5 class="modal-title fw-bold" id="forgotPasswordModalLabel" style="color: #4d0b5a;">
+                        <i class="bi bi-key-fill me-1"></i> Forgot Password? (പാസ്‌വേഡ് റീസെറ്റ്)
+                    </h5>
+                    <p class="text-muted small mb-0">Request a password reset from DMIC Support on WhatsApp</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="small text-muted mb-3" style="line-height: 1.6;">
+                    നിങ്ങളുടെ രജിസ്റ്റർ ചെയ്ത മൊബൈൽ നമ്പർ താഴെ നൽകി <strong>WhatsApp</strong> വഴി അഭ്യർത്ഥിക്കുക. അഡ്മിൻ ഉടൻ തന്നെ പുതിയ പാസ്‌വേഡ് അയച്ചുതരുന്നതാണ്.
+                </p>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted">Registered Mobile Number (മൊബൈൽ നമ്പർ) <span class="text-danger">*</span></label>
+                    <input type="text" id="forgotMobileInput" class="form-control bg-light" placeholder="Enter your registered mobile number">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-muted">Your Name (പേര് - Optional)</label>
+                    <input type="text" id="forgotNameInput" class="form-control bg-light" placeholder="Enter your full name">
+                </div>
+                <div class="d-grid">
+                    <button type="button" class="btn btn-success rounded-pill py-2 fw-bold" onclick="sendForgotPasswordWhatsApp()">
+                        <i class="bi bi-whatsapp me-2"></i> Request Reset on WhatsApp
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -63,6 +103,30 @@
 
 {% block scripts %}
 <script>
+function prefillForgotMobile() {
+    const loginUser = document.getElementById('id_username');
+    const forgotMobile = document.getElementById('forgotMobileInput');
+    if (loginUser && forgotMobile && loginUser.value.trim() && !forgotMobile.value.trim()) {
+        forgotMobile.value = loginUser.value.trim();
+    }
+}
+
+function sendForgotPasswordWhatsApp() {
+    const mobile = (document.getElementById('forgotMobileInput')?.value || '').trim();
+    const name = (document.getElementById('forgotNameInput')?.value || '').trim();
+    if (!mobile) {
+        alert('ദയവായി നിങ്ങളുടെ രജിസ്റ്റർ ചെയ്ത മൊബൈൽ നമ്പർ നൽകുക. (Please enter your registered mobile number.)');
+        return;
+    }
+    const nameLine = name ? `Name: ${name}\n` : '';
+    const message = `Assalamu Alaikum DMIC,\n` +
+                    `എന്റെ ഓൺലൈൻ ദർസ് ലോഗിൻ പാസ്‌വേഡ് മറന്നുപോയി. ദയവായി പാസ്‌വേഡ് റീസെറ്റ് ചെയ്ത് തരണമെന്ന് അഭ്യർത്ഥിക്കുന്നു.\n` +
+                    `(I forgot my login password. Please reset it.)\n\n` +
+                    `${nameLine}Registered Mobile: ${mobile}`;
+    const url = "https://wa.me/919544241067?text=" + encodeURIComponent(message);
+    window.open(url, '_blank');
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     const loginForm = document.getElementById('loginForm');
     const loginSubmitBtn = document.getElementById('loginSubmitBtn');

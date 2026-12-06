@@ -597,3 +597,45 @@ class RegistrationEditTestCase(TestCase):
         dash = self.client.get(f"{reverse('admin_dashboard')}?course=new-course")
         self.assertEqual(dash.status_code, 200)
         self.assertContains(dash, "'True')")
+
+
+    def test_admin_reset_student_password_and_forgot_login_modal(self):
+        # 1. Login page contains Forgot Password modal
+        login_page = self.client.get(reverse('login'))
+        self.assertEqual(login_page.status_code, 200)
+        self.assertContains(login_page, 'forgotPasswordModal')
+
+        # 2. Student cannot call admin password reset
+        self.client.login(username='9876543210', password=f"APP-{self.reg.application_number}")
+        unauth_resp = self.client.post(reverse('admin_reset_student_password'), {
+            'reg_id': self.reg.id,
+            'new_password': 'hacked123',
+        })
+        self.assertRedirects(unauth_resp, reverse('home'))
+        student_user = User.objects.get(username='9876543210')
+        self.assertFalse(student_user.check_password('hacked123'))
+
+        # 3. Admin resets student password to a custom password
+        self.client.login(username='admin_test', password='password123')
+        reset_resp = self.client.post(reverse('admin_reset_student_password'), {
+            'reg_id': self.reg.id,
+            'new_password': 'dmic2026',
+        })
+        self.assertEqual(reset_resp.status_code, 302)
+
+        student_user.refresh_from_db()
+        self.assertTrue(student_user.check_password('dmic2026'))
+
+        # Admin dashboard displays the WhatsApp reply banner once
+        dash = self.client.get(reverse('admin_dashboard'))
+        self.assertEqual(dash.status_code, 200)
+        self.assertContains(dash, 'dmic2026')
+        self.assertContains(dash, 'Send New Password on WhatsApp')
+
+        # 4. Admin resets with blank password -> restores default APP-XXX
+        self.client.post(reverse('admin_reset_student_password'), {
+            'reg_id': self.reg.id,
+            'new_password': '',
+        })
+        student_user.refresh_from_db()
+        self.assertTrue(student_user.check_password(f"APP-{self.reg.application_number}"))

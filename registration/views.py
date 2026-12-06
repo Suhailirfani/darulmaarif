@@ -253,6 +253,8 @@ def admin_dashboard_view(request):
             reverse('course_register', kwargs={'slug': selected_course.slug})
         )
 
+    last_password_reset = request.session.pop('last_password_reset', None)
+
     context = {
         'all_courses': all_courses,
         'course_status_list': course_status_list,
@@ -260,6 +262,7 @@ def admin_dashboard_view(request):
         'selected_slug': selected_slug,
         'selected_course_register_url': selected_course_register_url,
         'show_qr_modal': request.GET.get('show_qr') == '1',
+        'last_password_reset': last_password_reset,
         'registrations': registrations,
         'total_registered': total_registered,
         'total_paid': total_paid,
@@ -673,6 +676,68 @@ self.addEventListener('fetch', (event) => {
     return HttpResponse(sw_code.strip(), content_type='application/javascript')
 
 
+
+@login_required
+def admin_reset_student_password_view(request):
+    if not request.user.is_superuser and getattr(request.user, 'profile', None) and request.user.profile.role != 'ADMIN':
+        return redirect('home')
+
+    if request.method == 'POST':
+        reg_id = request.POST.get('reg_id')
+        custom_password = request.POST.get('new_password', '').strip()
+        reg = get_object_or_404(Registration, id=reg_id)
+
+        if custom_password and len(custom_password) < 4:
+            messages.error(request, "പാസ്‌വേഡിൽ കുറഞ്ഞത് 4 അക്ഷരങ്ങൾ/അക്കങ്ങൾ ഉണ്ടായിരിക്കണം. (Password must be at least 4 characters long.)")
+            return redirect_to_referer_or_dashboard(request)
+
+        # Resolve linked student User safely
+        user = reg.user
+        if not user and reg.student_profile and reg.student_profile.user:
+            user = reg.student_profile.user
+        if not user:
+            user = User.objects.filter(username=reg.mobile).first()
+
+        # Default reset password is the student's APP-XXX (using earliest paid registration if available)
+        earliest_paid = Registration.objects.filter(
+            Q(mobile=reg.mobile) | (Q(user=user) if user else Q(pk=reg.pk)),
+            is_paid=True,
+        ).order_by('id').first()
+        default_app_num = earliest_paid.application_number if (earliest_paid and earliest_paid.application_num) else reg.application_number
+        target_password = custom_password or f"APP-{default_app_num}"
+
+        if not user:
+            if not reg.is_paid:
+                messages.error(request, "ഈ വിദ്യാർത്ഥിയുടെ പേയ്‌മെന്റ് ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല. (Cannot reset password: student payment is not verified yet.)")
+                return redirect_to_referer_or_dashboard(request)
+            user = User.objects.create_user(
+                username=reg.mobile,
+                password=target_password,
+                first_name=reg.name,
+            )
+            Registration.objects.filter(pk=reg.pk).update(user=user)
+            UserProfile.objects.get_or_create(user=user, defaults={'role': 'STUDENT', 'registration': reg})
+        else:
+            # Never allow resetting Admin / Staff / Mentor accounts via student password reset
+            profile_obj = getattr(user, 'profile', None)
+            if user.is_superuser or user.is_staff or (profile_obj and profile_obj.role != 'STUDENT'):
+                messages.error(request, "അഡ്മിൻ/മെന്റർ അക്കൗണ്ട് പാസ്‌വേഡ് ഇവിടെ നിന്നും റീസെറ്റ് ചെയ്യാൻ കഴിയില്ല. (Cannot reset Admin/Mentor password here.)")
+                return redirect_to_referer_or_dashboard(request)
+
+            user.set_password(target_password)
+            user.save()
+            if reg.user_id != user.id:
+                Registration.objects.filter(pk=reg.pk).update(user=user)
+
+        request.session['last_password_reset'] = {
+            'name': reg.name,
+            'username': user.username,
+            'mobile': reg.whatsapp or reg.mobile,
+            'new_password': target_password,
+        }
+        messages.success(request, f"{reg.name} ({user.username}) എന്ന വിദ്യാർത്ഥിയുടെ പാസ്‌വേഡ് വിജയകരമായി റീസെറ്റ് ചെയ്തു! (Password reset successfully!)")
+
+    return redirect_to_referer_or_dashboard(request)
 
 @login_required
 def admin_edit_registration_view(request):

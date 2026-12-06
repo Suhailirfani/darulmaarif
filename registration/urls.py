@@ -21,6 +21,7 @@ urlpatterns = [
     path('dashboard/admin/mentors/', views.admin_manage_mentor_view, name='admin_manage_mentor'),
     path('dashboard/admin/assign/', views.admin_assign_students_view, name='admin_assign_students'),
     path('dashboard/admin/verify-payment/', views.admin_verify_payment_view, name='admin_verify_payment'),
+    path('dashboard/admin/reset-password/', views.admin_reset_student_password_view, name='admin_reset_student_password'),
     path('dashboard/admin/edit-registration/', views.admin_edit_registration_view, name='admin_edit_registration'),
     path('dashboard/admin/print-registration/<int:pk>/', views.admin_print_registration_view, name='admin_print_registration'),
     path('dashboard/admin/pending/', views.admin_pending_payments_view, name='admin_pending_payments'),

@@ -6,12 +6,46 @@
 <div class="d-flex justify-content-between align-items-center flex-wrap mb-4 gap-2">
     <div>
         <h4 class="fw-bold mb-0" style="color: #4d0b5a;">Admin Dashboard</h4>
-        <p class="text-muted small mb-0">Manage registrations, mentors, and online classes</p>
+        <p class="text-muted small mb-0">Manage courses, registrations, mentors, and online classes</p>
     </div>
-    <div>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-sm btn-success rounded-pill px-3 shadow-xs" data-bs-toggle="modal" data-bs-target="#createCourseModal">
+            <i class="bi bi-plus-circle me-1"></i> Add New Course
+        </button>
         <button type="button" class="btn btn-sm rounded-pill px-3 shadow-xs pwa-install-btn text-white" style="background: linear-gradient(135deg, #4d0b5a, #b10f54); border: none;">
             <i class="bi bi-download me-1"></i> Install App
         </button>
+    </div>
+</div>
+
+<!-- COURSE SELECTOR STRIP -->
+<div class="card border-0 shadow-sm rounded-4 mb-4 p-3 bg-white">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="fw-bold small text-muted"><i class="bi bi-funnel-fill text-primary me-1"></i> Course Filter:</span>
+            <a href="{% url 'admin_dashboard' %}?course=all" class="btn btn-sm rounded-pill {% if not selected_slug or selected_slug == 'all' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                All Courses
+            </a>
+            {% for c in all_courses %}
+                <a href="{% url 'admin_dashboard' %}?course={{ c.slug }}" class="btn btn-sm rounded-pill {% if selected_slug == c.slug %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                    {{ c.title }} {% if not c.is_registration_open %}<span class="badge bg-danger ms-1">Locked</span>{% endif %}
+                </a>
+            {% endfor %}
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            {% if selected_course %}
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#courseRegQrModal">
+                    <i class="bi bi-qr-code me-1"></i> Registration QR
+                </button>
+                <form method="post" action="{% url 'admin_toggle_course_registration' slug=selected_course.slug %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm {% if selected_course.is_registration_open %}btn-outline-danger{% else %}btn-outline-success{% endif %} rounded-pill px-3">
+                        <i class="bi bi-lock{% if selected_course.is_registration_open %}-fill{% endif %} me-1"></i>
+                        {% if selected_course.is_registration_open %}Lock {{ selected_course.title }} Registration{% else %}Unlock {{ selected_course.title }} Registration{% endif %}
+                    </button>
+                </form>
+            {% endif %}
+        </div>
     </div>
 </div>
 
@@ -40,7 +74,7 @@
                     <p class="card-text display-5 fw-bold mb-0">{{ total_pending }}</p>
                 </div>
                 <div class="mt-2">
-                    <a href="{% url 'admin_pending_payments' %}" class="btn btn-light btn-sm text-danger fw-bold rounded-pill px-3 shadow-xs">
+                    <a href="{% url 'admin_pending_payments' %}{% if selected_course %}?course={{ selected_course.slug }}{% endif %}" class="btn btn-light btn-sm text-danger fw-bold rounded-pill px-3 shadow-xs">
                         <i class="bi bi-eye-fill me-1"></i> View List
                     </a>
                 </div>
@@ -116,7 +150,7 @@
     </button>
   </li>
   <li class="nav-item" role="presentation">
-    <a href="{% url 'attendance_list' %}" class="nav-link fw-bold d-inline-flex align-items-center" style="background-color: #fff; border: 2px solid #4d0b5a !important; color: #4d0b5a !important;">
+    <a href="{% url 'attendance_list' %}{% if selected_course %}?course={{ selected_course.slug }}{% endif %}" class="nav-link fw-bold d-inline-flex align-items-center" style="background-color: #fff; border: 2px solid #4d0b5a !important; color: #4d0b5a !important;">
         <i class="bi bi-clipboard-check-fill me-2 fs-4 align-middle text-success"></i> Attendance List
     </a>
   </li>
@@ -131,7 +165,7 @@
     </button>
   </li>
   <li class="nav-item" role="presentation">
-    <a href="{% url 'student_dashboard' %}" class="nav-link fw-bold d-inline-flex align-items-center" target="_blank" style="background-color: #fff; border: 2px dashed #4d0b5a !important; color: #4d0b5a !important;">
+    <a href="{% url 'student_dashboard' %}{% if selected_course %}?course={{ selected_course.slug }}{% endif %}" class="nav-link fw-bold d-inline-flex align-items-center" target="_blank" style="background-color: #fff; border: 2px dashed #4d0b5a !important; color: #4d0b5a !important;">
         <i class="bi bi-display me-2 fs-4 align-middle text-primary"></i> Preview Student View <i class="bi bi-box-arrow-up-right ms-2 small"></i>
     </a>
   </li>
@@ -145,24 +179,84 @@
 <div class="tab-content" id="adminTabsContent">
   <!-- REGISTRATIONS TAB -->
   <div class="tab-pane fade show active" id="registrations" role="tabpanel">
-      <!-- Toggle Registration Lock Card -->
-      <div class="card mb-4 border-0 shadow-sm animate-fade-in-up" style="border-radius: 12px; background-color: #fff; border-left: 5px solid {% if is_locked %}#dc3545{% else %}#198754{% endif %} !important;">
+      <!-- Per-Course Registration Status Card -->
+      {% if selected_course %}
+      <div class="card mb-4 border-0 shadow-sm animate-fade-in-up" style="border-radius: 12px; background-color: #fff; border-left: 5px solid {% if not selected_course.is_registration_open %}#dc3545{% else %}#198754{% endif %} !important;">
           <div class="card-body d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center p-3 gap-2">
               <div>
-                  <h6 class="fw-bold mb-1 text-dark"><i class="bi bi-shield-lock-fill {% if is_locked %}text-danger{% else %}text-success{% endif %} me-2"></i>Registration Status</h6>
-                  <p class="text-muted small mb-0">Toggle to lock or unlock the public registration portal.</p>
+                  <h6 class="fw-bold mb-1 text-dark">
+                      <i class="bi bi-shield-lock-fill {% if not selected_course.is_registration_open %}text-danger{% else %}text-success{% endif %} me-2"></i>
+                      {{ selected_course.title }} — Registration Status
+                  </h6>
+                  <p class="text-muted small mb-0">Toggle to open or close registration for this course independently.</p>
               </div>
-              <form method="POST" action="{% url 'admin_toggle_lock' %}" class="mb-0">
+              <form method="POST" action="{% url 'admin_toggle_course_registration' slug=selected_course.slug %}" class="mb-0">
                   {% csrf_token %}
                   <div class="form-check form-switch fs-5 d-flex align-items-center">
-                      <input class="form-check-input me-2" type="checkbox" role="switch" id="lockSwitch" name="is_locked" {% if is_locked %}checked{% endif %} onchange="this.form.submit()" style="cursor: pointer;">
-                      <label class="form-check-label {% if is_locked %}text-danger{% else %}text-success{% endif %} fw-bold" for="lockSwitch" style="font-size: 0.95rem; cursor: pointer;">
-                          {% if is_locked %}<i class="bi bi-lock-fill"></i> LOCKED{% else %}<i class="bi bi-unlock-fill"></i> ACTIVE (UNLOCKED){% endif %}
+                      <input class="form-check-input me-2" type="checkbox" role="switch" id="courseLockSwitch" {% if not selected_course.is_registration_open %}checked{% endif %} onchange="this.form.submit()" style="cursor: pointer;">
+                      <label class="form-check-label {% if not selected_course.is_registration_open %}text-danger{% else %}text-success{% endif %} fw-bold" for="courseLockSwitch" style="font-size: 0.95rem; cursor: pointer;">
+                          {% if not selected_course.is_registration_open %}<i class="bi bi-lock-fill"></i> LOCKED{% else %}<i class="bi bi-unlock-fill"></i> ACTIVE (OPEN){% endif %}
                       </label>
                   </div>
               </form>
           </div>
       </div>
+      {% else %}
+      <div class="card mb-4 border-0 shadow-sm animate-fade-in-up" style="border-radius: 12px; background-color: #fff;">
+          <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+              <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-shield-lock-fill text-primary me-2"></i>Course-wise Registration Status</h6>
+              <span class="text-muted small">Click any course to manage it separately</span>
+          </div>
+          <div class="card-body p-0">
+              <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0">
+                      <thead class="table-light">
+                          <tr>
+                              <th class="px-3">Course</th>
+                              <th class="text-center">Registered</th>
+                              <th class="text-center">Paid</th>
+                              <th class="text-center">Pending</th>
+                              <th class="text-center">Status</th>
+                              <th class="text-end px-3">Actions</th>
+                          </tr>
+                      </thead>
+                      <tbody>
+                          {% for item in course_status_list %}
+                          <tr>
+                              <td class="px-3">
+                                  <a href="{% url 'admin_dashboard' %}?course={{ item.course.slug }}" class="fw-bold text-decoration-none text-dark">
+                                      {{ item.course.title }}
+                                  </a>
+                                  {% if item.course.title_ml %}<br><small class="text-muted">{{ item.course.title_ml }}</small>{% endif %}
+                              </td>
+                              <td class="text-center"><span class="badge bg-primary rounded-pill">{{ item.total_registered }}</span></td>
+                              <td class="text-center"><span class="badge bg-success rounded-pill">{{ item.total_paid }}</span></td>
+                              <td class="text-center"><span class="badge bg-danger rounded-pill">{{ item.total_pending }}</span></td>
+                              <td class="text-center">
+                                  {% if item.course.is_registration_open %}
+                                      <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2">OPEN</span>
+                                  {% else %}
+                                      <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-2">LOCKED</span>
+                                  {% endif %}
+                              </td>
+                              <td class="text-end text-nowrap px-3">
+                                  <a href="{% url 'admin_dashboard' %}?course={{ item.course.slug }}" class="btn btn-sm btn-outline-primary rounded-pill px-2 me-1">Open</a>
+                                  <a href="{% url 'admin_dashboard' %}?course={{ item.course.slug }}&show_qr=1" class="btn btn-sm btn-outline-secondary rounded-pill px-2 me-1" title="View Registration QR"><i class="bi bi-qr-code"></i></a>
+                                  <form method="POST" action="{% url 'admin_toggle_course_registration' slug=item.course.slug %}" class="d-inline">
+                                      {% csrf_token %}
+                                      <button type="submit" class="btn btn-sm {% if item.course.is_registration_open %}btn-outline-danger{% else %}btn-outline-success{% endif %} rounded-pill px-2">
+                                          {% if item.course.is_registration_open %}Lock{% else %}Unlock{% endif %}
+                                      </button>
+                                  </form>
+                              </td>
+                          </tr>
+                          {% endfor %}
+                      </tbody>
+                  </table>
+              </div>
+          </div>
+      </div>
+      {% endif %}
 
       <!-- Search Box Card -->
       <div class="card mb-4 border-0 shadow-sm animate-fade-in-up">
@@ -190,7 +284,7 @@
                       </select>
                       <button type="submit" name="action" value="assign" class="btn btn-primary btn-sm px-3">Assign</button>
                       <button type="submit" name="action" value="delete" class="btn btn-danger btn-sm px-3" onclick="return confirm('Are you sure you want to delete the selected applicants?');"><i class="bi bi-trash me-1"></i> Delete</button>
-                      <a href="{% url 'export_excel' %}" class="btn btn-light btn-sm text-success border px-3"><i class="bi bi-file-earmark-excel me-1"></i> Excel</a>
+                      <a href="{% url 'export_excel' %}{% if selected_course %}?course={{ selected_course.slug }}{% endif %}" class="btn btn-light btn-sm text-success border px-3"><i class="bi bi-file-earmark-excel me-1"></i> Excel</a>
                       <button type="button" class="btn btn-light btn-sm text-dark border px-3" onclick="window.print()"><i class="bi bi-printer me-1"></i> Print</button>
                   </div>
               </div>
@@ -208,10 +302,12 @@
                               <tr>
                                   <th class="px-3" style="width: 40px;"><input type="checkbox" id="selectAllPaid" class="form-check-input"></th>
                                   <th>App No.</th>
+                                  <th>Course</th>
                                   <th>Name</th>
                                   <th>Mobile</th>
                                   <th>Mentor</th>
                                   <th>Paid</th>
+                                  <th>Amount</th>
                                   <th>Transaction</th>
                                   <th class="text-end">Action</th>
                               </tr>
@@ -224,6 +320,7 @@
                                           <input type="checkbox" name="student_ids" value="{{ reg.id }}" class="form-check-input student-checkbox paid-checkbox">
                                       </td>
                                       <td><strong>{{ reg.application_number }}</strong></td>
+                                      <td><span class="badge bg-light text-dark border">{{ reg.course.title|default:"Al Mar'a" }}</span></td>
                                       <td>
                                           <span class="search-name-text">{{ reg.name }}</span><br>
                                           <small class="text-muted">{{ reg.district }}</small>
@@ -246,6 +343,13 @@
                                               <span class="badge bg-success">Yes</span>
                                           {% else %}
                                               <button type="button" class="btn btn-warning btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#verifyModal{{ reg.id }}">Verify</button>
+                                          {% endif %}
+                                      </td>
+                                      <td>
+                                          {% if reg.paid_amount is not None %}
+                                              <span class="fw-semibold text-dark">₹{{ reg.paid_amount }}</span>
+                                          {% else %}
+                                              <span class="text-muted small">-</span>
                                           {% endif %}
                                       </td>
                                       <td>
@@ -322,7 +426,7 @@
           <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center py-3 gap-2">
               <h5 class="mb-0 fw-bold">Course Classes</h5>
               <div class="d-flex gap-2">
-                  <a href="{% url 'student_dashboard' %}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill fw-bold">
+                  <a href="{% url 'student_dashboard' %}{% if selected_course %}?course={{ selected_course.slug }}{% endif %}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill fw-bold">
                       <i class="bi bi-display me-1"></i> Preview as Student
                   </a>
                   <button type="button" class="btn btn-primary btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#addClassModal">
@@ -334,7 +438,8 @@
               <table class="table table-hover align-middle mb-0">
                   <thead class="table-light">
                       <tr>
-                          <th class="px-4 py-3 text-center">Order</th>
+                          <th class="px-3 py-3 text-center">Order</th>
+                          <th class="px-3 py-3">Course</th>
                           <th class="px-4 py-3">Title</th>
                           <th class="px-4 py-3">YouTube ID</th>
                           <th class="px-4 py-3">Display Schedule</th>
@@ -344,7 +449,8 @@
                   <tbody>
                       {% for c in course_classes %}
                       <tr>
-                          <td class="px-4 py-3 text-center"><span class="badge bg-secondary">{{ c.order }}</span></td>
+                          <td class="px-3 py-3 text-center"><span class="badge bg-secondary">{{ c.order }}</span></td>
+                          <td class="px-3 py-3"><span class="badge bg-light text-primary border">{{ c.course.title|default:"Al Mar'a" }}</span></td>
                           <td class="px-4 py-3 fw-bold">
                               <div class="d-flex align-items-center">
                                   {% if c.youtube_video_id %}
@@ -380,6 +486,7 @@
                                   {% csrf_token %}
                                   <input type="hidden" name="action" value="delete">
                                   <input type="hidden" name="class_id" value="{{ c.id }}">
+                                  <input type="hidden" name="selected_course_slug" value="{{ selected_slug }}">
                                   <button type="submit" class="btn btn-outline-danger btn-sm rounded-circle"><i class="bi bi-trash"></i></button>
                               </form>
                           </td>
@@ -398,6 +505,17 @@
                                   {% csrf_token %}
                                   <input type="hidden" name="action" value="edit">
                                   <input type="hidden" name="class_id" value="{{ c.id }}">
+                                  <input type="hidden" name="selected_course_slug" value="{{ selected_slug }}">
+                                  <div class="mb-3">
+                                      <label class="form-label text-muted small fw-bold">Course</label>
+                                      <select name="course_id" class="form-select bg-light" required>
+                                          {% for crs in all_courses %}
+                                              <option value="{{ crs.id }}" {% if c.course_id == crs.id %}selected{% endif %}>
+                                                  {{ crs.title }} ({{ crs.title_ml|default:crs.code }})
+                                              </option>
+                                          {% endfor %}
+                                      </select>
+                                  </div>
                                   <div class="row">
                                       <div class="col-md-9 mb-3">
                                           <label class="form-label text-muted small fw-bold">Class Title</label>
@@ -532,6 +650,17 @@
         <form method="POST" action="{% url 'admin_manage_class' %}">
             {% csrf_token %}
             <input type="hidden" name="action" value="add">
+            <input type="hidden" name="selected_course_slug" value="{{ selected_slug }}">
+            <div class="mb-3">
+                <label class="form-label text-muted small fw-bold">Select Course</label>
+                <select name="course_id" class="form-select bg-light" required>
+                    {% for crs in all_courses %}
+                        <option value="{{ crs.id }}" {% if selected_course and selected_course.id == crs.id %}selected{% endif %}>
+                            {{ crs.title }} ({{ crs.title_ml|default:crs.code }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
             <div class="row">
                 <div class="col-md-9 mb-3">
                     <label class="form-label text-muted small fw-bold">Class Title</label>
@@ -623,6 +752,11 @@
               </div>
               <div class="modal-body text-center pt-0">
                   <p class="small text-muted mb-3">Review the screenshot and approve. The image will be deleted automatically to save storage.</p>
+                  {% if reg.paid_amount is not None %}
+                  <div class="mb-3">
+                      <span class="badge bg-light text-dark border px-3 py-2 fs-6">Paid Amount: ₹{{ reg.paid_amount }}</span>
+                  </div>
+                  {% endif %}
                   <img src="{{ reg.screenshot.url }}" class="img-fluid rounded-3 mb-4 shadow-sm" alt="Payment Screenshot" style="max-height: 400px; object-fit: contain;" onerror="this.onerror=null; this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';">
                   <div class="alert alert-warning text-center small mb-4 rounded-3" style="display: none;">
                       <i class="bi bi-exclamation-triangle-fill me-1"></i> Image file missing on server disk (uploaded on live server).
@@ -819,4 +953,139 @@
         }
     }
 </script>
+
+<!-- Create Course Modal -->
+<div class="modal fade" id="createCourseModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-0 pb-0">
+        <div>
+            <h5 class="modal-title fw-bold" style="color: #4d0b5a;">Launch New Course (പുതിയ കോഴ്സ് ചേർക്കുക)</h5>
+            <p class="text-muted small mb-0">Add another course to Darul Ma'arif Online portal</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <form method="POST" action="{% url 'admin_create_course' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label text-muted small fw-bold">Course Title (English)</label>
+                    <input type="text" name="title" class="form-control bg-light" placeholder="e.g. Tajweed Intensive" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-muted small fw-bold">Course Title (Malayalam)</label>
+                    <input type="text" name="title_ml" class="form-control bg-light" placeholder="e.g. തജ്‌വീദ് ഓൺലൈൻ പഠനം" required>
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label class="form-label text-muted small fw-bold">Course Code</label>
+                    <input type="text" name="code" class="form-control bg-light text-uppercase" placeholder="e.g. TJW" maxlength="10">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-muted small fw-bold">URL Slug (auto-generated if empty)</label>
+                    <input type="text" name="slug" class="form-control bg-light" placeholder="e.g. tajweed-course">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-muted small fw-bold">Registration Fee (₹)</label>
+                    <input type="number" name="fee" class="form-control bg-light" value="500" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-muted small fw-bold">Subtitle / Target Audience</label>
+                <input type="text" name="subtitle" class="form-control bg-light" placeholder="e.g. ഖുർആൻ പാരായണ ശാസ്ത്രം - സമഗ്ര പഠന പദ്ധതി">
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-muted small fw-bold">Course Description & Syllabus Summary</label>
+                <textarea name="description" class="form-control bg-light" rows="4" placeholder="Course details, syllabus, benefits..."></textarea>
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label text-muted small fw-bold">Poster / Artwork Image (Optional)</label>
+                    <input type="file" name="poster_image" class="form-control bg-light" accept="image/*">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-muted small fw-bold">Custom Payment QR Code (Optional)</label>
+                    <input type="file" name="qr_code_image" class="form-control bg-light" accept="image/*">
+                    <div class="form-text small">Leave blank to use standard DMIC QR Code</div>
+                </div>
+            </div>
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary rounded-pill py-2 fw-bold">
+                    <i class="bi bi-check-circle me-1"></i> Launch Course Now
+                </button>
+            </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if selected_course %}
+<!-- Course Registration QR Code Modal -->
+<div class="modal fade" id="courseRegQrModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-0 pb-0">
+        <div>
+            <h5 class="modal-title fw-bold" style="color: #4d0b5a;">
+                <i class="bi bi-qr-code-scan me-1"></i> {{ selected_course.title }} - Registration QR
+            </h5>
+            <p class="text-muted small mb-0">Scan to open this course's registration form directly</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center p-4">
+        <div class="p-3 bg-white border rounded-4 d-inline-block shadow-sm mb-3">
+            <img src="{% url 'admin_course_registration_qr' slug=selected_course.slug %}" alt="{{ selected_course.title }} Registration QR Code" class="img-fluid" style="max-width: 240px;">
+        </div>
+        <div class="input-group input-group-sm mb-3">
+            <input type="text" id="courseRegLinkInput" class="form-control bg-light text-muted" value="{{ selected_course_register_url }}" readonly>
+            <button type="button" class="btn btn-outline-secondary" id="copyCourseRegLinkBtn" onclick="copyCourseRegLink()">
+                <i class="bi bi-clipboard me-1"></i> Copy
+            </button>
+        </div>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <a href="{% url 'admin_course_registration_qr' slug=selected_course.slug %}?download=1" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                <i class="bi bi-download me-1"></i> Download PNG
+            </a>
+            <form method="POST" action="{% url 'admin_course_registration_qr' slug=selected_course.slug %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-secondary rounded-pill px-3">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Regenerate QR
+                </button>
+            </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+    function copyCourseRegLink() {
+        const input = document.getElementById('courseRegLinkInput');
+        const btn = document.getElementById('copyCourseRegLinkBtn');
+        if (!input) return;
+        input.select();
+        input.setSelectionRange(0, 99999);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(input.value);
+        } else {
+            document.execCommand('copy');
+        }
+        if (btn) {
+            btn.innerHTML = '<i class="bi bi-check-lg me-1"></i> Copied';
+            setTimeout(() => { btn.innerHTML = '<i class="bi bi-clipboard me-1"></i> Copy'; }, 2000);
+        }
+    }
+    {% if show_qr_modal %}
+    document.addEventListener("DOMContentLoaded", function() {
+        const qrModalEl = document.getElementById('courseRegQrModal');
+        if (qrModalEl && typeof bootstrap !== 'undefined') {
+            new bootstrap.Modal(qrModalEl).show();
+        }
+    });
+    {% endif %}
+</script>
+{% endif %}
 {% endblock %}

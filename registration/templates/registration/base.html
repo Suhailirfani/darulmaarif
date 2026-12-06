@@ -4,45 +4,203 @@
     {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#4d0b5a">
+    <meta name="theme-color" content="#09090B">
     <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}?v=2" sizes="16x16 32x32 64x64">
     <link rel="shortcut icon" type="image/png" href="{% static 'img/favicon.png' %}?v=2">
     <link rel="apple-touch-icon" href="{% static 'img/favicon.png' %}?v=2">
     <link rel="manifest" href="{% static 'manifest.json' %}">
-    <title>{% block title %}Online Dars{% endblock %}</title>
+    <title>{% block title %}Darul Ma'arif Online{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@700;800&family=Noto+Serif+Malayalam:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Baloo+Chettan+2:wght@500;600;700;800&family=Noto+Serif+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for Celebration Moments -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
     <style>
-        body {
-            background-color: #f8f9fa;
+        :root {
+            --bg-canvas: #F8F9FA;
+            --bg-surface: #FFFFFF;
+            --text-heading: #09090B;
+            --text-body: #27272A;
+            --text-muted: #71717A;
+            --border-subtle: #E4E4E7;
+            --border-dark: #27272A;
+            --brand-primary: #4F46E5; /* Electric Indigo */
+            --brand-primary-hover: #4338CA;
+            --brand-primary-soft: #EEF2FF;
+            --brand-accent: #0D9488;  /* Emerald / Teal */
+            --brand-accent-soft: #F0FDF4;
+            --brand-streak: #F97316;  /* Cyber Tangerine */
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --shadow-subtle: 0 1px 3px rgba(0,0,0,0.03), 0 8px 24px -4px rgba(0,0,0,0.04);
+            --shadow-hover: 0 4px 6px -1px rgba(0,0,0,0.03), 0 16px 32px -4px rgba(79, 70, 229, 0.12);
         }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-body);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            letter-spacing: -0.01em;
+        }
+
+        h1, h2, h3, .font-serif-heading {
+            font-family: 'Playfair Display', Georgia, serif;
+            color: var(--text-heading);
+            letter-spacing: -0.02em;
+        }
+
+        /* =========================================================
+           MALAYALAM TYPOGRAPHY SYSTEM
+           - Malayalam Headings: Baloo Chettan 2
+           - Malayalam Body Details: Noto Serif Malayalam
+           ========================================================= */
+
+        /* 1. Malayalam Headings, Titles & Brand (Baloo Chettan 2) */
+        .font-ml-heading,
+        .font-ml-title,
+        .hero-headline-ml,
+        .brand-ml,
+        .course-title-ml,
+        h1.font-ml, h2.font-ml, h3.font-ml, h4.font-ml, h5.font-ml, h6.font-ml,
+        h1.font-ml-heading, h2.font-ml-heading, h3.font-ml-heading, h4.font-ml-heading, h5.font-ml-heading, h6.font-ml-heading,
+        h1.font-ml-title, h2.font-ml-title, h3.font-ml-title, h4.font-ml-title, h5.font-ml-title, h6.font-ml-title,
+        .accordion-button.font-ml,
+        .accordion-button.font-ml-heading,
+        .accordion-button strong,
+        strong.font-ml-heading,
+        strong.font-ml-title {
+            font-family: 'Baloo Chettan 2', -apple-system, BlinkMacSystemFont, sans-serif !important;
+            letter-spacing: 0.01em;
+        }
+
+        /* 2. Malayalam Body Details, Descriptions, FAQ answers & Study Notes (Noto Serif Malayalam) */
+        .font-ml-body,
+        .font-ml-details,
+        .malayalam-details,
+        .curriculum-body-ml,
+        p.font-ml,
+        p.font-ml-body,
+        p.font-ml-details,
+        div.font-ml-body,
+        div.font-ml-details,
+        span.font-ml-body,
+        span.font-ml-details,
+        small.font-ml-body,
+        small.font-ml-details,
+        li.font-ml-body,
+        li.font-ml-details,
+        .accordion-body.font-ml,
+        .accordion-body.font-ml-body,
+        .accordion-body.font-ml-details,
+        .accordion-body p,
+        .card-body p.font-ml,
+        .lead.font-ml,
+        .lead.font-ml-body {
+            font-family: 'Noto Serif Malayalam', Georgia, 'Times New Roman', serif !important;
+            line-height: 1.85;
+            letter-spacing: 0.005em;
+        }
+
+        /* 3. Universal helper: if .font-ml is used on heading tags, make it Baloo Chettan 2 */
+        h1.font-ml, h2.font-ml, h3.font-ml, h4.font-ml, h5.font-ml, h6.font-ml,
+        .btn.font-ml, strong.font-ml, b.font-ml {
+            font-family: 'Baloo Chettan 2', -apple-system, sans-serif !important;
+        }
+
+        /* 4. Universal helper: if .font-ml is used on body text/paragraph tags, make it Noto Serif Malayalam */
+        p.font-ml, div.font-ml, span.font-ml, li.font-ml, small.font-ml, td.font-ml, .alert.font-ml {
+            font-family: 'Noto Serif Malayalam', Georgia, serif !important;
+            line-height: 1.8;
+        }
+
+        /* Modern Dark Navbar */
         .navbar {
-            background: linear-gradient(135deg, #4d0b5a, #b10f54) !important; /* Brand color gradient */
+            background-color: #09090B !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            padding-top: 0.85rem;
+            padding-bottom: 0.85rem;
         }
         .navbar-brand {
-            color: #fff !important;
-            font-family: 'Anek Malayalam', 'Noto Serif Malayalam', sans-serif;
+            color: #FFFFFF !important;
+            font-family: 'Baloo Chettan 2', -apple-system, sans-serif !important;
             font-weight: 800;
-            font-size: 1.4rem;
+            font-size: 1.35rem;
+            letter-spacing: 0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .navbar-brand-badge {
+            background: linear-gradient(135deg, #4F46E5, #0D9488);
+            color: #FFFFFF;
+            font-size: 0.65rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
             letter-spacing: 0.5px;
+            text-transform: uppercase;
         }
         .nav-link {
-            color: #fff !important;
+            color: #A1A1AA !important;
+            font-weight: 500;
+            font-size: 0.92rem;
+            padding: 0.45rem 0.85rem !important;
+            border-radius: 8px;
+            transition: all 0.18s ease;
         }
+        .nav-link:hover, .nav-link.active {
+            color: #FFFFFF !important;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        /* Primary Buttons */
         .btn-primary {
-            background: linear-gradient(135deg, #4d0b5a, #b10f54);
-            border: none;
+            background-color: var(--brand-primary);
+            border: 1px solid var(--brand-primary);
+            color: #FFFFFF;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            padding: 0.55rem 1.25rem;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 1px 2px rgba(79, 70, 229, 0.2);
         }
         .btn-primary:hover {
-            background: linear-gradient(135deg, #370642, #8c0a41);
-            border: none;
+            background-color: var(--brand-primary-hover);
+            border-color: var(--brand-primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+            color: #FFFFFF;
         }
-        .card-header {
-            background: linear-gradient(135deg, #4d0b5a, #b10f54);
-            color: white;
+        .btn-outline-primary {
+            color: var(--brand-primary);
+            border-color: #C7D2FE;
+            background-color: transparent;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+        }
+        .btn-outline-primary:hover {
+            background-color: var(--brand-primary-soft);
+            border-color: var(--brand-primary);
+            color: var(--brand-primary);
+        }
+
+        /* Modern Bento & Surface Cards */
+        .bento-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-subtle);
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+        .bento-card:hover {
+            border-color: #D4D4D8;
+            box-shadow: var(--shadow-hover);
         }
 
         .brand-main, .brand-sub {
@@ -55,11 +213,11 @@
             }
             .brand-main {
                 display: block;
-                font-size: 1.7rem;
+                font-size: 1.4rem;
             }
             .brand-sub {
                 display: block;
-                font-size: 1.1rem;
+                font-size: 0.95rem;
                 font-weight: 600;
                 opacity: 0.9;
             }
@@ -67,16 +225,22 @@
     </style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+    <nav class="navbar navbar-expand-lg navbar-dark {% block navbar_mb %}mb-4{% endblock %}">
         <div class="container">
-            <a class="navbar-brand" href="{% url 'landing' %}">
-                <span class="brand-main">അൽ മർഅ</span> <span class="brand-sub">ഓൺലൈൻ ദർസ്</span>
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <span class="brand-main">ദാറുൽ മആരിഫ്</span> <span class="brand-sub">ഓൺലൈൻ</span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}"><i class="bi bi-house-door me-1"></i>Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'al_mara_landing' %}">അൽ മർഅ</a>
+                    </li>
                     {% if user.is_authenticated %}
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
@@ -94,7 +258,7 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <form method="post" action="{% url 'logout' %}?next={% url 'landing' %}" class="d-inline">
+                            <form method="post" action="{% url 'logout' %}?next={% url 'home' %}" class="d-inline">
                                 {% csrf_token %}
                                 <button type="submit" class="btn btn-link nav-link">Logout</button>
                             </form>
@@ -116,6 +280,7 @@
             </div>
         </div>
     </nav>
+    {% block full_width_hero %}{% endblock %}
     <div class="container">
         {% if messages %}
             <div class="mt-3">

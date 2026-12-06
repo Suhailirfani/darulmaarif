@@ -225,7 +225,7 @@
                 <i class="bi bi-printer-fill me-1"></i> Print Sheet
             </button>
 
-            <a href="{% url 'export_attendance_excel' %}" class="btn btn-success btn-sm rounded-pill px-3 shadow-xs fw-bold">
+            <a href="{% url 'export_attendance_excel' %}{% if selected_course_slug %}?course={{ selected_course_slug }}{% endif %}" class="btn btn-success btn-sm rounded-pill px-3 shadow-xs fw-bold">
                 <i class="bi bi-file-earmark-excel-fill me-1"></i> Export Excel (.xlsx)
             </a>
         </div>
@@ -306,6 +306,18 @@
                                class="form-control bg-light border-start-0 rounded-end-pill" 
                                placeholder="Search by App No, Name, Mobile...">
                     </div>
+                </div>
+
+                <!-- Course Filter -->
+                <div class="col-6 col-md-3">
+                    <select name="course" class="form-select rounded-pill" onchange="this.form.submit()">
+                        <option value="">All Courses (എല്ലാ കോഴ്സുകളും)</option>
+                        {% for crs in all_courses %}
+                        <option value="{{ crs.slug }}" {% if selected_course_slug == crs.slug %}selected{% endif %}>
+                            {{ crs.title }} ({{ crs.title_ml|default:crs.code }})
+                        </option>
+                        {% endfor %}
+                    </select>
                 </div>
 
                 <!-- Mentor Filter (for Admin) -->

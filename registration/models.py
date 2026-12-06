@@ -4,7 +4,63 @@ from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
+class Course(models.Model):
+    title = models.CharField(max_length=255, help_text="Course Title, e.g. Al Mar'a")
+    title_ml = models.CharField(max_length=255, blank=True, help_text="Malayalam Title, e.g. അൽ മർഅ")
+    slug = models.SlugField(max_length=100, unique=True, help_text="URL slug, e.g. al-mara")
+    code = models.CharField(max_length=10, blank=True, default="ALM", help_text="Short course code, e.g. ALM")
+    subtitle = models.CharField(max_length=255, blank=True, help_text="Subtitle or target audience, e.g. വനിതകൾക്കൊരു ഓൺലൈൻ ദർസ്")
+    description = models.TextField(blank=True)
+    fee = models.PositiveIntegerField(default=500, help_text="Registration Fee in INR")
+    fee_details = models.CharField(max_length=255, blank=True, default="₹500")
+    poster_image = models.ImageField(upload_to='courses/posters/', blank=True, null=True)
+    qr_code_image = models.ImageField(upload_to='courses/qr/', blank=True, null=True)
+    registration_qr_image = models.ImageField(upload_to='courses/reg_qr/', blank=True, null=True, help_text="Auto-generated QR code for this course's registration link")
+    upi_id = models.CharField(max_length=100, blank=True, default="dmic@upi")
+    is_active = models.BooleanField(default=True, help_text="Show in public course catalog")
+    is_registration_open = models.BooleanField(default=True, help_text="Allow new registrations")
+    badge_text = models.CharField(max_length=50, blank=True, default="Admission Open")
+    badge_color = models.CharField(max_length=20, blank=True, default="success")
+    order = models.PositiveIntegerField(default=1, help_text="Display order on Home Page")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+
+    def generate_registration_qr(self, registration_url, save=True):
+        """Generate and store a PNG QR code pointing to this course's registration URL."""
+        try:
+            import io
+            import qrcode
+            from django.core.files.base import ContentFile
+        except ImportError:
+            return False
+
+        qr = qrcode.QRCode(
+            version=1,
+            error_correction=qrcode.constants.ERROR_CORRECT_M,
+            box_size=10,
+            border=4,
+        )
+        qr.add_data(registration_url)
+        qr.make(fit=True)
+        img = qr.make_image(fill_color="black", back_color="white").convert("RGB")
+
+        buffer = io.BytesIO()
+        img.save(buffer, format="PNG")
+        filename = f"{self.slug}_registration_qr.png"
+        if self.registration_qr_image:
+            self.registration_qr_image.delete(save=False)
+        self.registration_qr_image.save(filename, ContentFile(buffer.getvalue()), save=save)
+        return True
+
+    def __str__(self):
+        return f"{self.title} ({self.title_ml})" if self.title_ml else self.title
+
+
 class Registration(models.Model):
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='registrations', null=True, blank=True)
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='course_registrations')
     name = models.CharField(max_length=255)
     house_name = models.CharField(max_length=255)
     place = models.CharField(max_length=255)
@@ -14,15 +70,24 @@ class Registration(models.Model):
     mobile = models.CharField(max_length=20)
     whatsapp = models.CharField(max_length=20)
     is_paid = models.BooleanField(default=False)
+    paid_amount = models.PositiveIntegerField(blank=True, null=True, help_text="Amount paid by applicant in INR")
     transaction_time_and_date = models.DateTimeField(blank=True, null=True)
     transaction_id = models.CharField(max_length=100, blank=True, null=True)
     screenshot = models.ImageField(upload_to='screenshots/', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
-    application_num = models.PositiveIntegerField(unique=True, null=True, blank=True)
+    application_num = models.PositiveIntegerField(null=True, blank=True)
+
+    class Meta:
+        unique_together = (('course', 'mobile'), ('course', 'application_num'))
 
     @property
     def application_number(self):
         return f"{self.application_num:03d}" if self.application_num else ""
+
+    @property
+    def full_application_number(self):
+        prefix = self.course.code if self.course and self.course.code else "ALM"
+        return f"APP-{prefix}-{self.application_number}" if self.application_num else ""
 
     @property
     def screenshot_exists(self):
@@ -33,10 +98,27 @@ class Registration(models.Model):
                 return False
         return False
 
+    @property
+    def student_profile(self):
+        """Backwards-compatible accessor for the student's UserProfile."""
+        if self.user_id:
+            try:
+                return self.user.profile
+            except UserProfile.DoesNotExist:
+                pass
+        return self.student_profiles.first()
+
     def save(self, *args, **kwargs):
+        if not self.course_id:
+            default_c = Course.objects.filter(slug='al-mara').first() or Course.objects.first()
+            if default_c:
+                self.course = default_c
         if not self.application_num:
-            # Find the smallest available positive integer gap starting from 1
-            existing_numbers = set(Registration.objects.values_list('application_num', flat=True))
+            # Find the smallest available positive integer gap starting from 1 for this course
+            qs = Registration.objects.all()
+            if self.course_id:
+                qs = qs.filter(course_id=self.course_id)
+            existing_numbers = set(qs.values_list('application_num', flat=True))
             num = 1
             while num in existing_numbers:
                 num += 1
@@ -44,7 +126,8 @@ class Registration(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"APP-{self.application_number} : {self.name} - {self.mobile}"
+        course_name = self.course.title if self.course else "Al Mar'a"
+        return f"APP-{self.application_number} : {self.name} - {self.mobile} ({course_name})"
 
 class UserProfile(models.Model):
     ROLE_CHOICES = (
@@ -54,21 +137,30 @@ class UserProfile(models.Model):
     )
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='STUDENT')
-    registration = models.OneToOneField(Registration, on_delete=models.SET_NULL, null=True, blank=True, related_name='student_profile')
+    registration = models.ForeignKey(Registration, on_delete=models.SET_NULL, null=True, blank=True, related_name='student_profiles')
     mentor = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True, limit_choices_to={'role': 'MENTOR'}, related_name='mentees')
 
     def __str__(self):
         return f"{self.user.username} ({self.get_role_display()})"
 
 class CourseClass(models.Model):
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='classes', null=True, blank=True)
     title = models.CharField(max_length=255)
     youtube_video_id = models.CharField(max_length=50, help_text="The ID from the YouTube URL (e.g. dQw4w9WgXcQ)")
-    order = models.PositiveIntegerField(unique=True, help_text="The sequence number of the class")
+    order = models.PositiveIntegerField(help_text="The sequence number of the class")
     description = models.TextField(blank=True)
     publish_at = models.DateTimeField(null=True, blank=True, help_text="Date and time when class is displayed to students (blank for immediate display)")
 
     class Meta:
         ordering = ['order']
+        unique_together = ('course', 'order')
+
+    def save(self, *args, **kwargs):
+        if not self.course_id:
+            default_c = Course.objects.filter(slug='al-mara').first() or Course.objects.first()
+            if default_c:
+                self.course = default_c
+        super().save(*args, **kwargs)
 
     @property
     def thumbnail_url(self):
@@ -84,7 +176,8 @@ class CourseClass(models.Model):
         return True
 
     def __str__(self):
-        return f"Class {self.order}: {self.title}"
+        course_prefix = f"[{self.course.title}] " if self.course else ""
+        return f"{course_prefix}Class {self.order}: {self.title}"
 
 class StudentProgress(models.Model):
     student = models.ForeignKey(User, on_delete=models.CASCADE, related_name='progress')
@@ -105,30 +198,34 @@ def create_student_user(sender, instance, created, **kwargs):
         return
 
     if instance.is_paid:
-        # Check if student profile already exists for this registration
+        # First check if this registration already has an associated profile or user
         profile = UserProfile.objects.filter(registration=instance).first()
-        if profile:
-            # Profile exists, sync user details if updated
-            user = profile.user
+        user = instance.user or (profile.user if profile else None)
+
+        if user:
+            # Sync user details
             updated = False
             if user.first_name != instance.name:
                 user.first_name = instance.name
                 updated = True
             if not getattr(instance, '_skip_username_sync', False):
                 if user.username != instance.mobile:
-                    # Only update username if target mobile isn't taken by another user
                     conflicting_user = User.objects.filter(username=instance.mobile).exclude(pk=user.pk).first()
                     if conflicting_user:
-                        # Clear out conflicting user/profile if it's an orphaned duplicate
-                        UserProfile.objects.filter(user=conflicting_user).exclude(pk=profile.pk).delete()
+                        UserProfile.objects.filter(user=conflicting_user).exclude(pk=getattr(profile, 'pk', None)).delete()
                         conflicting_user.delete()
                     user.username = instance.mobile
                     updated = True
             if updated:
                 user.save()
+            if instance.user_id != user.id:
+                Registration.objects.filter(pk=instance.pk).update(user=user)
+            if profile and profile.registration != instance:
+                profile.registration = instance
+                profile.save()
             return
 
-        # If no profile exists yet for this registration, check if User with username=instance.mobile exists
+        # Check if User with username=instance.mobile exists
         user = User.objects.filter(username=instance.mobile).first()
         if not user:
             user = User.objects.create_user(
@@ -137,14 +234,15 @@ def create_student_user(sender, instance, created, **kwargs):
                 first_name=instance.name
             )
         else:
-            if user.first_name != instance.name:
+            if not user.first_name and instance.name:
                 user.first_name = instance.name
                 user.save()
-        
-        # Ensure no other profile holds this registration (1-to-1 constraint)
-        UserProfile.objects.filter(registration=instance).exclude(user=user).update(registration=None)
 
-        # Link user and profile
+        # Link registration to user
+        if instance.user_id != user.id:
+            Registration.objects.filter(pk=instance.pk).update(user=user)
+
+        # Profile check & creation
         profile = UserProfile.objects.filter(user=user).first()
         if not profile:
             UserProfile.objects.create(
@@ -153,7 +251,7 @@ def create_student_user(sender, instance, created, **kwargs):
                 registration=instance
             )
         else:
-            if profile.registration != instance:
+            if not profile.registration:
                 profile.registration = instance
                 profile.save()
 
@@ -163,4 +261,5 @@ class AppSetting(models.Model):
 
     def __str__(self):
         return f"{self.key}: {self.value_bool}"
+
 

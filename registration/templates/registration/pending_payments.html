@@ -6,10 +6,23 @@
 <div class="container py-4">
     <!-- Back to Dashboard -->
     <div class="mb-4">
-        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary rounded-pill btn-sm px-3">
+        <a href="{% url 'admin_dashboard' %}{% if selected_course %}?course={{ selected_course.slug }}{% endif %}" class="btn btn-outline-secondary rounded-pill btn-sm px-3">
             <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
         </a>
     </div>
+
+    <!-- Course Filter Strip -->
+    {% if all_courses %}
+    <div class="card border-0 shadow-sm rounded-4 mb-4 p-3 bg-white">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="fw-bold small text-muted"><i class="bi bi-funnel-fill text-primary me-1"></i> Course Filter:</span>
+            <a href="{% url 'admin_pending_payments' %}?course=all" class="btn btn-sm rounded-pill {% if not selected_slug or selected_slug == 'all' %}btn-primary{% else %}btn-outline-secondary{% endif %}">All Courses</a>
+            {% for c in all_courses %}
+                <a href="{% url 'admin_pending_payments' %}?course={{ c.slug }}" class="btn btn-sm rounded-pill {% if selected_slug == c.slug %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ c.title }}</a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="fw-bold mb-0 text-danger">
@@ -59,6 +72,7 @@
                             <tr>
                                 <th class="px-3" style="width: 40px;"><input type="checkbox" id="selectAllPending" class="form-check-input"></th>
                                 <th>App No.</th>
+                                <th>Course</th>
                                 <th>Name</th>
                                 <th>Mobile</th>
                                 <th>Mentor</th>
@@ -73,6 +87,7 @@
                                         <input type="checkbox" name="student_ids" value="{{ reg.id }}" class="form-check-input student-checkbox pending-checkbox">
                                     </td>
                                     <td><strong>{{ reg.application_number }}</strong></td>
+                                    <td><span class="badge bg-light text-dark border">{{ reg.course.title|default:"Al Mar'a" }}</span></td>
                                     <td>
                                         <span class="search-name-text fw-bold text-dark">{{ reg.name }}</span><br>
                                         <small class="text-muted">{{ reg.district }} - {{ reg.place }}</small>
@@ -113,7 +128,7 @@
                                 </tr>
                             {% empty %}
                                 <tr>
-                                    <td colspan="7" class="text-center py-5 text-muted">
+                                    <td colspan="8" class="text-center py-5 text-muted">
                                         <i class="bi bi-emoji-smile fs-1 mb-2 d-block text-success"></i> No pending payments. All applicants have uploaded screenshots or completed their payments!
                                     </td>
                                 </tr>

@@ -110,6 +110,19 @@
                 <i class="bi bi-download me-1"></i> Install App (ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക)
             </button>
         </div>
+
+        {% if available_courses|length > 1 %}
+        <div class="d-flex justify-content-center align-items-center flex-wrap gap-2 mb-3">
+            <span class="small fw-bold text-muted me-1">
+                <i class="bi bi-collection-play me-1"></i> {% if is_admin_preview %}Preview Course:{% else %}My Courses:{% endif %}
+            </span>
+            {% for crs in available_courses %}
+                <a href="?course={{ crs.slug }}" class="btn btn-sm rounded-pill px-3 fw-semibold {% if current_course and current_course.slug == crs.slug %}text-white shadow-xs{% else %}btn-outline-secondary{% endif %}" {% if current_course and current_course.slug == crs.slug %}style="background: linear-gradient(135deg, #4d0b5a, #b10f54); border: none;"{% endif %}>
+                    {{ crs.title_ml|default:crs.title }}
+                </a>
+            {% endfor %}
+        </div>
+        {% endif %}
         
         <!-- Malayalam Instructions Card -->
         <div class="card border-0 rounded-4 shadow-sm mx-auto text-start" style="max-width: 780px; background: #fff8fc; border-left: 5px solid #4d0b5a !important;">

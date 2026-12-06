@@ -7,8 +7,14 @@
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card shadow-sm mb-5">
-            <div class="card-header text-center">
+            <div class="card-header text-center py-3 bg-light border-bottom">
+                {% if course %}
+                <span class="badge bg-primary mb-1 px-3 py-1">{{ course.title }}</span>
+                <h4 class="mb-1 fw-bold text-dark">{{ course.title_ml|default:course.title }} - രജിസ്ട്രേഷൻ</h4>
+                {% if course.subtitle %}<p class="text-muted small mb-0">{{ course.subtitle }}</p>{% endif %}
+                {% else %}
                 <h4 class="mb-0">Registration Form</h4>
+                {% endif %}
             </div>
             <div class="card-body">
                 {% if form.errors %}
@@ -78,8 +84,11 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Paid or Not</label>
-                        {{ form.is_paid }}
+                        <label class="form-label">Paid Amount (₹) / അടച്ച തുക</label>
+                        {{ form.paid_amount }}
+                        <div class="form-text text-muted small">
+                            പണം അടച്ചിട്ടുണ്ടെങ്കിൽ അടച്ച തുക നൽകുക (സ്ക്രീൻഷോട്ട് അപ്‌ലോഡ് ചെയ്യേണ്ടതാണ്). ഇപ്പോൾ അടച്ചിട്ടില്ലെങ്കിൽ 0 നൽകുകയോ ഒഴിച്ചിടുകയോ ചെയ്യുക. (Enter the amount if already paid, or leave blank / 0 to pay on the next step.)
+                        </div>
                     </div>
 
                     <div id="paymentFields" style="display: none;">
@@ -135,8 +144,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Handle payment fields visibility
-    const isPaidSelect = document.getElementById('{{ form.is_paid.id_for_label }}');
+    // Handle payment fields visibility based on Paid Amount
+    const paidAmountInput = document.getElementById('{{ form.paid_amount.id_for_label }}');
     const paymentFields = document.getElementById('paymentFields');
     const qrCodeContainer = document.getElementById('qrCodeContainer');
     const toggleQrBtn = document.getElementById('toggleQrBtn');
@@ -156,7 +165,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function togglePaymentFields() {
-        if (isPaidSelect.value === 'True') {
+        const amount = parseFloat(paidAmountInput.value) || 0;
+        if (amount > 0) {
             paymentFields.style.display = 'block';
             screenshotInput.required = true;
         } else {
@@ -165,7 +175,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    isPaidSelect.addEventListener('change', togglePaymentFields);
+    paidAmountInput.addEventListener('input', togglePaymentFields);
+    paidAmountInput.addEventListener('change', togglePaymentFields);
     togglePaymentFields(); // Initial check
 });
 </script>

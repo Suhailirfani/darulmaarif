@@ -295,3 +295,260 @@ class RegistrationEditTestCase(TestCase):
         self.assertEqual(response.status_code, 403)
         self.assertContains(response, "സുരക്ഷാ പരിശോധന പരാജയപ്പെട്ടു", status_code=403)
         self.assertContains(response, "ലോഗിൻ വീണ്ടും ശ്രമിക്കുക", status_code=403)
+
+
+    def test_registration_paid_amount_flows(self):
+        import tempfile
+        from django.test import override_settings
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from registration.models import Course
+
+        course = Course.objects.filter(slug='al-mara').first()
+        if not course:
+            course = Course.objects.create(title="Al Mar'a", slug='al-mara', fee=500, is_active=True, is_registration_open=True)
+
+        base_data = {
+            'name': 'Amount Test Student',
+            'house_name': 'Test House',
+            'place': 'Test Place',
+            'post': 'Test Post',
+            'pin_code': '673001',
+            'district': 'Calicut',
+            'mobile': '9876500001',
+            'whatsapp': '9876500001',
+        }
+
+        import io
+        from PIL import Image
+        img_buf = io.BytesIO()
+        Image.new('RGB', (10, 10), color='white').save(img_buf, format='PNG')
+        png_bytes = img_buf.getvalue()
+
+        with tempfile.TemporaryDirectory() as tmp_media:
+            with override_settings(MEDIA_ROOT=tmp_media):
+                # 1. paid_amount > 0 without screenshot -> validation error
+                resp = self.client.post(reverse('course_register', kwargs={'slug': course.slug}), {
+                    **base_data,
+                    'paid_amount': '500',
+                })
+                self.assertEqual(resp.status_code, 200)
+                self.assertContains(resp, 'Screenshot is required')
+
+                # 2. paid_amount > 0 with screenshot -> saved directly (is_paid=False pending verification)
+                dummy_img = SimpleUploadedFile('receipt.png', png_bytes, content_type='image/png')
+                resp = self.client.post(reverse('course_register', kwargs={'slug': course.slug}), {
+                    **base_data,
+                    'paid_amount': '500',
+                    'screenshot': dummy_img,
+                })
+                self.assertEqual(resp.status_code, 302)
+                reg1 = Registration.objects.get(mobile='9876500001')
+                self.assertEqual(reg1.paid_amount, 500)
+                self.assertFalse(reg1.is_paid)
+
+                # 3. paid_amount == 0 -> redirects to course_payment step, which saves paid_amount
+                resp = self.client.post(reverse('course_register', kwargs={'slug': course.slug}), {
+                    **base_data,
+                    'mobile': '9876500002',
+                    'whatsapp': '9876500002',
+                    'paid_amount': '0',
+                })
+                self.assertRedirects(resp, reverse('course_payment', kwargs={'slug': course.slug}))
+
+                dummy_img2 = SimpleUploadedFile('receipt2.png', png_bytes, content_type='image/png')
+                resp = self.client.post(reverse('course_payment', kwargs={'slug': course.slug}), {
+                    'paid_amount': '400',
+                    'transaction_time_and_date': '2026-12-06T10:30',
+                    'transaction_id': 'UTR12345',
+                    'screenshot': dummy_img2,
+                })
+                self.assertEqual(resp.status_code, 302)
+                reg2 = Registration.objects.get(mobile='9876500002')
+                self.assertEqual(reg2.paid_amount, 400)
+                self.assertFalse(reg2.is_paid)
+
+                # 4. Admin dashboard & Excel export render cleanly with both None and numeric paid_amount
+                self.client.login(username='admin_test', password='password123')
+                dash_resp = self.client.get(reverse('admin_dashboard'))
+                self.assertEqual(dash_resp.status_code, 200)
+                self.assertContains(dash_resp, '₹500')
+                self.assertContains(dash_resp, '₹400')
+
+                excel_resp = self.client.get(reverse('export_excel'))
+                self.assertEqual(excel_resp.status_code, 200)
+
+
+    def test_new_course_auto_generates_registration_qr(self):
+        import os
+        import tempfile
+        from django.test import override_settings
+        from registration.models import Course
+
+        self.client.login(username='admin_test', password='password123')
+
+        with tempfile.TemporaryDirectory() as tmp_media:
+            with override_settings(MEDIA_ROOT=tmp_media):
+                # 1. Create new course via Admin Dashboard
+                resp = self.client.post(reverse('admin_create_course'), {
+                    'title': 'Tajweed Course',
+                    'title_ml': 'തജ്‌വീദ് കോഴ്സ്',
+                    'slug': 'tajweed-course',
+                    'code': 'TJW',
+                    'fee': '500',
+                    'subtitle': 'Online Tajweed',
+                    'description': 'Learn Tajweed online.',
+                })
+                self.assertEqual(resp.status_code, 302)
+                self.assertEqual(resp['Location'], '/dashboard/admin/?course=tajweed-course&show_qr=1')
+
+                course = Course.objects.get(slug='tajweed-course')
+                self.assertTrue(bool(course.registration_qr_image))
+                self.assertTrue(os.path.isfile(course.registration_qr_image.path))
+
+                # 2. Dashboard renders QR modal & registration URL
+                dash = self.client.get(resp['Location'])
+                self.assertEqual(dash.status_code, 200)
+                self.assertContains(dash, 'courseRegQrModal')
+                self.assertContains(dash, '/courses/tajweed-course/register/')
+
+                # 3. QR endpoint returns valid PNG & supports download=1
+                qr_url = reverse('admin_course_registration_qr', kwargs={'slug': course.slug})
+                qr_resp = self.client.get(qr_url)
+                self.assertEqual(qr_resp.status_code, 200)
+                self.assertEqual(qr_resp['Content-Type'], 'image/png')
+                self.assertTrue(qr_resp.content.startswith(b'\x89PNG'))
+
+                dl_resp = self.client.get(f"{qr_url}?download=1")
+                self.assertEqual(dl_resp.status_code, 200)
+                self.assertIn('attachment; filename="tajweed-course-registration-qr.png"', dl_resp['Content-Disposition'])
+
+                # 4. Regenerate via POST works
+                regen_resp = self.client.post(qr_url)
+                self.assertEqual(regen_resp.status_code, 302)
+                course.refresh_from_db()
+                self.assertTrue(os.path.isfile(course.registration_qr_image.path))
+
+                # 5. Creating a course via Django Admin also generates QR
+                admin_add_resp = self.client.post('/admin/registration/course/add/', {
+                    'title': 'Fiqh Basics',
+                    'title_ml': 'ഫിഖ്ഹ്',
+                    'slug': 'fiqh-basics',
+                    'code': 'FQH',
+                    'subtitle': 'Basics',
+                    'description': 'Fiqh course',
+                    'fee': '400',
+                    'fee_details': '₹400',
+                    'upi_id': 'dmic@upi',
+                    'is_active': 'on',
+                    'is_registration_open': 'on',
+                    'badge_text': 'Admission Open',
+                    'badge_color': 'success',
+                    'order': '3',
+                })
+                self.assertEqual(admin_add_resp.status_code, 302)
+                fiqh = Course.objects.get(slug='fiqh-basics')
+                self.assertTrue(bool(fiqh.registration_qr_image))
+                self.assertTrue(os.path.isfile(fiqh.registration_qr_image.path))
+
+
+    def test_student_course_isolation_and_multi_course_switcher(self):
+        from registration.models import Course
+
+        course_a = Course.objects.filter(slug='al-mara').first() or Course.objects.create(
+            title="Al Mar'a", title_ml="അൽ മർഅ", slug='al-mara', is_active=True, is_registration_open=True
+        )
+        course_b = Course.objects.create(
+            title="Tajweed", title_ml="തജ്‌വീദ്", slug='tajweed', code='TJW', is_active=True, is_registration_open=True
+        )
+        course_c = Course.objects.create(
+            title="Fiqh", title_ml="ഫിഖ്ഹ്", slug='fiqh', code='FQH', is_active=True, is_registration_open=True
+        )
+
+        cls_a = CourseClass.objects.create(course=course_a, title="Al Mara Lesson 1", youtube_video_id="vidA1", order=1)
+        cls_b = CourseClass.objects.create(course=course_b, title="Tajweed Lesson 1", youtube_video_id="vidB1", order=1)
+        cls_c = CourseClass.objects.create(course=course_c, title="Fiqh Lesson 1", youtube_video_id="vidC1", order=1)
+
+        # Student (self.reg) is enrolled & paid ONLY in Al Mar'a
+        self.client.login(username='9876543210', password=f"APP-{self.reg.application_number}")
+
+        # Sees Al Mar'a class, no switcher clutter, cannot see Tajweed via query param
+        resp = self.client.get(reverse('student_dashboard'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Al Mara Lesson 1")
+        self.assertNotContains(resp, "Tajweed Lesson 1")
+        self.assertNotContains(resp, "My Courses:")
+
+        resp_other = self.client.get(f"{reverse('student_dashboard')}?course=tajweed")
+        self.assertEqual(resp_other.status_code, 200)
+        self.assertContains(resp_other, "Al Mara Lesson 1")
+        self.assertNotContains(resp_other, "Tajweed Lesson 1")
+
+        # Direct classroom URL for unenrolled course is blocked
+        resp_cls_b = self.client.get(reverse('classroom', args=[cls_b.id]))
+        self.assertRedirects(resp_cls_b, reverse('student_dashboard'))
+
+        # Now enroll the same student in Tajweed (course_b) as paid
+        Registration.objects.create(
+            course=course_b,
+            name=self.reg.name,
+            house_name=self.reg.house_name,
+            place=self.reg.place,
+            post=self.reg.post,
+            pin_code=self.reg.pin_code,
+            district=self.reg.district,
+            mobile=self.reg.mobile,
+            whatsapp=self.reg.whatsapp,
+            is_paid=True,
+        )
+
+        # Dashboard now shows switcher with Al Mar'a & Tajweed (and NOT Fiqh)
+        resp_multi = self.client.get(reverse('student_dashboard'))
+        self.assertEqual(resp_multi.status_code, 200)
+        self.assertContains(resp_multi, "My Courses:")
+        self.assertContains(resp_multi, "അൽ മർഅ")
+        self.assertContains(resp_multi, "തജ്‌വീദ്")
+        self.assertNotContains(resp_multi, "ഫിഖ്ഹ്")
+
+        # Switching to Tajweed shows Tajweed class and allows classroom access
+        resp_b = self.client.get(f"{reverse('student_dashboard')}?course=tajweed")
+        self.assertEqual(resp_b.status_code, 200)
+        self.assertContains(resp_b, "Tajweed Lesson 1")
+        self.assertNotContains(resp_b, "Al Mara Lesson 1")
+
+        resp_cls_b_ok = self.client.get(reverse('classroom', args=[cls_b.id]))
+        self.assertEqual(resp_cls_b_ok.status_code, 200)
+
+        # Fiqh (unenrolled) is still blocked
+        resp_cls_c = self.client.get(reverse('classroom', args=[cls_c.id]))
+        self.assertRedirects(resp_cls_c, reverse('student_dashboard'))
+
+    def test_attendance_pending_and_admin_dashboard_multi_course(self):
+        from registration.models import Course
+
+        course_a = Course.objects.filter(slug='al-mara').first() or Course.objects.create(
+            title="Al Mar'a", slug='al-mara', is_active=True, is_registration_open=True
+        )
+        cls_a = CourseClass.objects.create(course=course_a, title="Class 1", youtube_video_id="vid111", order=1)
+
+        self.client.login(username='admin_test', password='password123')
+
+        # Attendance list & Excel export must not crash with student_profile FieldError
+        att_resp = self.client.get(reverse('attendance_list'))
+        self.assertEqual(att_resp.status_code, 200)
+        att_filtered = self.client.get(f"{reverse('attendance_list')}?course=al-mara")
+        self.assertEqual(att_filtered.status_code, 200)
+
+        exp_resp = self.client.get(f"{reverse('export_attendance_excel')}?course=al-mara")
+        self.assertEqual(exp_resp.status_code, 200)
+
+        # Pending payments filtered by course
+        pend_resp = self.client.get(f"{reverse('admin_pending_payments')}?course=al-mara")
+        self.assertEqual(pend_resp.status_code, 200)
+
+        # Admin dashboard (all courses + filtered)
+        dash_all = self.client.get(reverse('admin_dashboard'))
+        self.assertEqual(dash_all.status_code, 200)
+        self.assertContains(dash_all, "Course-wise Registration Status")
+
+        dash_c = self.client.get(f"{reverse('admin_dashboard')}?course=al-mara")
+        self.assertEqual(dash_c.status_code, 200)

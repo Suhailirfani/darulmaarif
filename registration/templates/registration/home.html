@@ -1,0 +1,683 @@
+{% extends 'registration/base.html' %}
+{% load static %}
+
+{% block title %}ദാറുൽ മആരിഫ് ഓൺലൈൻ - Darul Ma'arif Online Portal{% endblock %}
+
+{% block navbar_mb %}mb-0 border-bottom-0{% endblock %}
+
+{% block full_width_hero %}
+<style>
+    /* Full-Bleed Edge-to-Edge Hero Tokens */
+    .hero-fullbleed {
+        position: relative;
+        background: radial-gradient(circle at 80% 20%, #1E1B4B 0%, #09090B 75%);
+        border-top: none;
+        border-left: none;
+        border-right: none;
+        border-bottom: 1px solid #27272A;
+        border-radius: 0; /* touches edges in top, left, and right with no outer curves */
+        overflow: hidden;
+        color: #FFFFFF;
+        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.4);
+        padding: 3rem 0 4rem 0;
+        margin: 0;
+        width: 100%;
+    }
+    .hero-fullbleed::before {
+        content: "";
+        position: absolute;
+        top: -40%;
+        left: -30%;
+        width: 160%;
+        height: 180%;
+        background: radial-gradient(circle, rgba(79, 70, 229, 0.15) 0%, transparent 60%);
+        pointer-events: none;
+    }
+
+    .social-proof-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: #E4E4E7;
+        padding: 0.35rem 1rem;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        backdrop-filter: blur(8px);
+    }
+    .avatar-stack {
+        display: inline-flex;
+    }
+    .avatar-circle {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid #09090B;
+        margin-left: -8px;
+        background-size: cover;
+        background-color: #4F46E5;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.6rem;
+        color: white;
+        font-weight: bold;
+    }
+    .avatar-circle:first-child {
+        margin-left: 0;
+    }
+
+    .hero-headline-en {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        font-size: clamp(2.1rem, 4.5vw, 3.5rem);
+    }
+    .hero-headline-ml {
+        font-family: 'Baloo Chettan 2', -apple-system, sans-serif !important;
+        font-weight: 800;
+        font-size: clamp(1.4rem, 3vw, 2.2rem);
+        color: #C7D2FE;
+        line-height: 1.3;
+    }
+
+    /* Course Cards */
+    .course-grid-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+    .course-grid-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 16px 36px -8px rgba(79, 70, 229, 0.12);
+        border-color: #C7D2FE;
+    }
+    .course-poster-box {
+        height: 200px;
+        background: linear-gradient(135deg, #EEF2FF, #F4F4F5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+    .course-poster-box img {
+        max-height: 175px;
+        max-width: 88%;
+        object-fit: contain;
+        transition: transform 0.35s ease;
+    }
+    .course-grid-card:hover .course-poster-box img {
+        transform: scale(1.06);
+    }
+
+    /* Accordion Minimalist Styling */
+    .curriculum-accordion .accordion-item {
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md) !important;
+        margin-bottom: 0.75rem;
+        background: #FFFFFF;
+        overflow: hidden;
+    }
+    .curriculum-accordion .accordion-button {
+        background: #FFFFFF;
+        font-weight: 600;
+        color: #09090B;
+        padding: 1.1rem 1.25rem;
+        box-shadow: none !important;
+    }
+    .curriculum-accordion .accordion-button:not(.collapsed) {
+        background: #F8F9FA;
+        color: #4F46E5;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    /* Bento Grid Boxes */
+    .credibility-bento {
+        background: #FFFFFF;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 1.75rem;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        height: 100%;
+    }
+    .credibility-bento:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.05);
+    }
+</style>
+
+<!-- Full-Bleed Edge-to-Edge Hero Banner -->
+<div class="hero-fullbleed">
+    <div class="container">
+        <div class="row align-items-center g-4 position-relative z-1 py-md-2">
+            <div class="col-lg-8">
+                
+
+                <!-- Dual Language Headlines -->
+                <h1 class="hero-headline-en mb-2 text-white">
+                    Authentic Islamic Knowledge, Thoughtfully Crafted for Modern Learners.
+                </h1>
+                <h2 class="hero-headline-ml mb-3">
+                    ദാറുൽ മആരിഫ് ഓൺലൈൻ ദർസ് പോർട്ടൽ
+                </h2>
+                <p class="text-white-50 lead mb-4 font-ml-body" style="max-width: 650px; font-size: 1.05rem; line-height: 1.85;">
+                    കോടമ്പുഴ ദാറുൽ മആരിഫ് ഇസ്‌ലാമിക് സെന്ററിന്റെ (DMIC) അക്കാദമിക് മേൽനോട്ടത്തിൽ, നിങ്ങളുടെ സൗകര്യപ്രദമായ സമയത്ത് പഠിക്കാവുന്ന ചിട്ടയായ സിലബസ്, ഡിസ്പാച്ച് ചെയ്യുന്ന പുസ്തകങ്ങൾ, വ്യക്തിഗത മെന്റർ സപ്പോർട്ട്.
+                </p>
+
+                <!-- Interactive CTA Buttons -->
+                <div class="d-flex flex-wrap gap-3 align-items-center">
+                    <a href="#courses" class="btn btn-primary btn-lg rounded-pill px-4 py-2.5 fw-semibold d-inline-flex align-items-center gap-2">
+                        <span>Explore Courses (കോഴ്സുകൾ കാണുക)</span>
+                        <i class="bi bi-arrow-down"></i>
+                    </a>
+                    
+                    <!-- 60s Video Trailer Trigger Button -->
+                    <button type="button" class="btn btn-outline-light btn-lg rounded-pill px-4 py-2.5 fw-semibold d-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#trailerModal">
+                        <i class="bi bi-play-circle-fill text-warning fs-5"></i>
+                        <span>Watch 60s Preview Trailer</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hero Floating Visual Badge -->
+            <div class="col-lg-4 text-center">
+                <div class="p-4 rounded-4 border border-secondary border-opacity-25 shadow-lg position-relative" style="background: rgba(24, 24, 27, 0.65); backdrop-filter: blur(12px);">
+                    <img src="{% static 'img/BOOK.png' %}" alt="Darul Maarif Publication" class="img-fluid rounded mb-3 shadow" style="max-height: 210px;">
+                    <div class="text-start">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="badge bg-success rounded-pill px-2.5 py-1 small">Official Curriculum</span>
+                            <span class="badge bg-dark border border-secondary text-white-50 small">DMIC Kodampuzha</span>
+                        </div>
+                        <h6 class="text-white fw-bold mb-0 font-ml-heading">അൽ മർഅ & മറ്റു ഓൺലൈൻ കോഴ്സുകൾ</h6>
+                        <small class="text-white-50">Printed textbooks sent to your door via Speed Post.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="mb-5 pt-4">
+
+    <!-- 2. Course Catalog Section (Bento-Grid Style) -->
+    <div id="courses" class="mb-5 pt-2">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+            <div>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1.5 rounded-pill small fw-semibold text-uppercase mb-2">
+                    Academic Catalog
+                </span>
+                <h2 class="h3 fw-bold text-dark font-serif-heading mb-0">Available Courses (പ്രവേശനമുള്ള കോഴ്സുകൾ)</h2>
+                <p class="text-muted small mb-0 font-ml-body">നിങ്ങളുടെ അഭിരുചിക്കനുസരിച്ചുള്ള കോഴ്സുകൾ തെരഞ്ഞെടുക്കുക.</p>
+            </div>
+            <div class="text-muted small">
+                Showing <strong>{{ total_courses }}</strong> Active Program{{ total_courses|pluralize }}
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for course in courses %}
+            <div class="col-md-6 col-lg-4">
+                <div class="course-grid-card shadow-xs">
+                    <!-- Poster Box -->
+                    <div class="course-poster-box">
+                        {% if course.slug == 'al-mara' %}
+                            <img src="{% static 'img/BOOK.png' %}" alt="{{ course.title }}">
+                        {% elif course.poster_image %}
+                            <img src="{{ course.poster_image.url }}" alt="{{ course.title }}">
+                        {% else %}
+                            <img src="{% static 'img/BOOK.png' %}" alt="{{ course.title }}">
+                        {% endif %}
+
+                        <!-- Status Badge -->
+                        <div class="position-absolute top-0 end-0 m-3 z-1">
+                            {% if course.is_registration_open %}
+                            <span class="badge bg-success rounded-pill px-3 py-1.5 small fw-semibold shadow-xs">
+                                <i class="bi bi-check-circle-fill me-1"></i> {{ course.badge_text|default:"Admission Open" }}
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary rounded-pill px-3 py-1.5 small fw-semibold shadow-xs">
+                                <i class="bi bi-lock-fill me-1"></i> Registration Closed
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Fee Badge -->
+                        <div class="position-absolute bottom-0 start-0 m-3 z-1">
+                            <span class="badge bg-dark bg-opacity-75 text-white backdrop-blur rounded-pill px-3 py-1.5 small fw-bold">
+                                {{ course.fee_details|default:"₹500" }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-4 d-flex flex-column flex-grow-1">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <span class="badge bg-light text-muted border rounded-pill px-2 py-0.5" style="font-size: 0.72rem;">
+                                Code: {{ course.code|default:"DMIC" }}
+                            </span>
+                            <span class="small text-muted"><i class="bi bi-play-circle me-1 text-primary"></i> Video Classes</span>
+                        </div>
+
+                        <h4 class="h5 fw-bold text-dark font-ml-heading mb-1" style="line-height: 1.35;">
+                            {{ course.title_ml|default:course.title }}
+                        </h4>
+                        <h6 class="text-muted small fw-semibold mb-3">{{ course.subtitle|default:course.title }}</h6>
+
+                        <p class="text-secondary small mb-4 flex-grow-1 font-ml-body" style="line-height: 1.85; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                            {{ course.description|default:"ദാറുൽ മആരിഫ് ഇസ്‌ലാമിക് സെന്റർ (DMIC) സംഘടിപ്പിക്കുന്ന സമഗ്ര ഓൺലൈൻ പഠന പദ്ധതി." }}
+                        </p>
+
+                        <!-- Feature Pills -->
+                        <div class="p-2.5 mb-3 rounded-3 bg-light border small font-ml-body">
+                            <div class="row g-2 text-muted" style="font-size: 0.8rem;">
+                                <div class="col-6"><i class="bi bi-check2-circle text-success me-1"></i> റെക്കോർഡഡ് ക്ലാസ്</div>
+                                <div class="col-6"><i class="bi bi-check2-circle text-success me-1"></i> മെന്റർ സപ്പോർട്ട്</div>
+                                <div class="col-6"><i class="bi bi-check2-circle text-success me-1"></i> പുസ്തകം പോസ്റ്റലിൽ</div>
+                                <div class="col-6"><i class="bi bi-check2-circle text-success me-1"></i> സർട്ടിഫിക്കറ്റ്</div>
+                            </div>
+                        </div>
+
+                        <!-- CTA Actions -->
+                        <div class="d-grid gap-2 mt-auto">
+                            {% if course.slug == 'al-mara' %}
+                                <a href="{% url 'al_mara_landing' %}" class="btn btn-outline-secondary rounded-pill py-2 small fw-semibold">
+                                    <i class="bi bi-info-circle me-1"></i> Syllabus & Details
+                                </a>
+                                {% if course.is_registration_open %}
+                                <a href="{% url 'course_register' slug=course.slug %}" class="btn btn-primary rounded-pill py-2 small fw-semibold shadow-xs">
+                                    <i class="bi bi-pencil-square me-1"></i> രജിസ്റ്റർ ചെയ്യുക (Register)
+                                </a>
+                                {% endif %}
+                            {% else %}
+                                <a href="{% url 'course_landing' slug=course.slug %}" class="btn btn-outline-secondary rounded-pill py-2 small fw-semibold">
+                                    <i class="bi bi-info-circle me-1"></i> Course Details
+                                </a>
+                                {% if course.is_registration_open %}
+                                <a href="{% url 'course_register' slug=course.slug %}" class="btn btn-primary rounded-pill py-2 small fw-semibold shadow-xs">
+                                    <i class="bi bi-pencil-square me-1"></i> രജിസ്റ്റർ ചെയ്യുക (Register)
+                                </a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <!-- Planned Upcoming Course Card -->
+            <div class="col-md-6 col-lg-4">
+                <div class="course-grid-card border-dashed p-4 d-flex flex-column justify-content-between text-center" style="background: #FAFAFA; border: 2px dashed #D4D4D8;">
+                    <div class="py-4">
+                        <div class="bg-primary-subtle text-primary rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3 shadow-xs" style="width: 58px; height: 58px;">
+                            <i class="bi bi-stars fs-3"></i>
+                        </div>
+                        <span class="badge bg-warning text-dark rounded-pill px-3 py-1 small fw-bold mb-2">Upcoming Courses</span>
+                        <h5 class="fw-bold text-dark font-ml-heading mt-2 mb-2">കൂടുതൽ കോഴ്സുകൾ ഉടൻ വരുന്നു</h5>
+                        <p class="text-muted small mb-0 font-ml-body" style="line-height: 1.85;">
+                            തജ്‌വീദ്, കർമ്മശാസ്ത്രം, പാരന്റിംഗ് തുടങ്ങി കൂടുതൽ പുതിയ ഓൺലൈൻ കോഴ്സുകൾ ദാറുൽ മആരിഫിൽ ഉടൻ ആരംഭിക്കും.
+                        </p>
+                    </div>
+                    <div>
+                        <a href="https://wa.me/919544241067?text=Assalamu+alaikum+DMIC,+I+would+like+to+know+about+upcoming+courses." target="_blank" class="btn btn-outline-success rounded-pill w-100 py-2 small fw-semibold">
+                            <i class="bi bi-whatsapp me-1"></i> Get Updates on WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Interactive Curriculum Accordion (Syllabus Preview) -->
+    <div class="mb-5 py-3">
+        <div class="text-center mb-4">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1.5 rounded-pill small fw-semibold text-uppercase mb-2">
+                Curriculum Structure
+            </span>
+            <h2 class="h3 fw-bold text-dark font-serif-heading mb-1">Interactive Syllabus & Module Preview</h2>
+            <p class="text-muted small mb-0 font-ml-body" style="max-width: 600px; margin: 0 auto;">
+                ഓരോ കോഴ്സും ചിട്ടയായ മൊഡ്യൂളുകളായി വിഭജിച്ചിരിക്കുന്നു. വിദ്യാർത്ഥികൾക്ക് പഠിക്കാൻ എളുപ്പമുള്ള ഘടനാപരമായ രീതി.
+            </p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="accordion curriculum-accordion" id="curriculumAccordion">
+                    <!-- Module 1 -->
+                    <div class="accordion-item shadow-xs">
+                        <h2 class="accordion-header" id="headingOne">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                <div class="d-flex align-items-center justify-content-between w-100 me-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-primary text-white rounded-pill px-2.5 py-1 small">Module 1</span>
+                                        <strong class="font-ml-heading">അടിസ്ഥാന വിശ്വാസങ്ങൾ & അഖീദ (Foundations of Faith)</strong>
+                                    </div>
+                                    <span class="badge bg-light text-muted border small d-none d-sm-inline">3 Lessons • 45 mins</span>
+                                </div>
+                            </button>
+                        </h2>
+                        <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#curriculumAccordion">
+                            <div class="accordion-body p-3 font-ml-body">
+                                <ul class="list-unstyled mb-0">
+                                    <li class="py-2 border-bottom d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-play-circle text-primary"></i>
+                                            <span>പാഠം 1: ഈമാൻ കാര്യങ്ങളും അടിസ്ഥാന വിശ്വാസങ്ങളും</span>
+                                        </div>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill small">Free Preview Available</span>
+                                    </li>
+                                    <li class="py-2 border-bottom d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-lock-fill text-muted"></i>
+                                            <span class="text-muted">പാഠം 2: തൗഹീദ്, ശിർക്ക് - സമഗ്ര പഠനം</span>
+                                        </div>
+                                        <span class="text-muted small">15 mins</span>
+                                    </li>
+                                    <li class="py-2 d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-lock-fill text-muted"></i>
+                                            <span class="text-muted">പാഠം 3: അഹ്‌ലുസ്സുന്നത്തി വൽ ജമാഅത്തിന്റെ നയങ്ങൾ</span>
+                                        </div>
+                                        <span class="text-muted small">20 mins</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Module 2 -->
+                    <div class="accordion-item shadow-xs">
+                        <h2 class="accordion-header" id="headingTwo">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                <div class="d-flex align-items-center justify-content-between w-100 me-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-primary text-white rounded-pill px-2.5 py-1 small">Module 2</span>
+                                        <strong class="font-ml-heading">നിത്യജീവിതത്തിലെ കർമ്മശാസ്ത്രം (Essential Practical Fiqh)</strong>
+                                    </div>
+                                    <span class="badge bg-light text-muted border small d-none d-sm-inline">4 Lessons • 60 mins</span>
+                                </div>
+                            </button>
+                        </h2>
+                        <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#curriculumAccordion">
+                            <div class="accordion-body p-3 font-ml-body">
+                                <ul class="list-unstyled mb-0">
+                                    <li class="py-2 border-bottom d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-lock-fill text-muted"></i>
+                                            <span class="text-muted">പാഠം 4: ശുദ്ധി, വുളൂഅ്, കുളി - അറിയേണ്ട വിധിവിലക്കുകൾ</span>
+                                        </div>
+                                        <span class="text-muted small">18 mins</span>
+                                    </li>
+                                    <li class="py-2 border-bottom d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-lock-fill text-muted"></i>
+                                            <span class="text-muted">പാഠം 5: നിസ്കാരം - കൃത്യമായ രീതിയും നിബന്ധനകളും</span>
+                                        </div>
+                                        <span class="text-muted small">22 mins</span>
+                                    </li>
+                                    <li class="py-2 d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-lock-fill text-muted"></i>
+                                            <span class="text-muted">പാഠം 6: സ്ത്രീകൾ അറിഞ്ഞിരിക്കേണ്ട പ്രത്യേക കർമ്മശാസ്ത്ര നിയമങ്ങൾ</span>
+                                        </div>
+                                        <span class="text-muted small">20 mins</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Module 3 -->
+                    <div class="accordion-item shadow-xs">
+                        <h2 class="accordion-header" id="headingThree">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                                <div class="d-flex align-items-center justify-content-between w-100 me-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-primary text-white rounded-pill px-2.5 py-1 small">Module 3</span>
+                                        <strong class="font-ml-heading">കുടുംബജീവിതം, സ്വഭാവഗുണങ്ങൾ & ആത്മസംസ്കരണം</strong>
+                                    </div>
+                                    <span class="badge bg-light text-muted border small d-none d-sm-inline">3 Lessons • 50 mins</span>
+                                </div>
+                            </button>
+                        </h2>
+                        <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#curriculumAccordion">
+                            <div class="accordion-body p-3 font-ml-body">
+                                <ul class="list-unstyled mb-0">
+                                    <li class="py-2 border-bottom d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-lock-fill text-muted"></i>
+                                            <span class="text-muted">പാഠം 7: ഇസ്‌ലാമിക കുടുംബജീവിതവും സന്തോഷവും</span>
+                                        </div>
+                                        <span class="text-muted small">15 mins</span>
+                                    </li>
+                                    <li class="py-2 d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-lock-fill text-muted"></i>
+                                            <span class="text-muted">പാഠം 8: മനസ്സിന്റെ ശുദ്ധീകരണവും തസവ്വുഫും</span>
+                                        </div>
+                                        <span class="text-muted small">20 mins</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Instructor Credibility Bento Grid -->
+    <div class="mb-5 py-3">
+        <div class="text-center mb-4">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1.5 rounded-pill small fw-semibold text-uppercase mb-2">
+                Scholarly Leadership
+            </span>
+            <h2 class="h3 fw-bold text-dark font-serif-heading mb-1">Academic Heritage & Mentor Guidance</h2>
+            <p class="text-muted small mb-0 font-ml-body" style="max-width: 600px; margin: 0 auto;">
+                ദാറുൽ മആരിഫ് ഇസ്‌ലാമിക് സെന്റർ (DMIC) കോടമ്പുഴയുടെ ഔദ്യോഗിക പണ്ഡിതസഭയുടെ നേതൃത്വത്തിലാണ് എല്ലാ ക്ലാസുകളും ക്രമീകരിച്ചിരിക്കുന്നത്.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="credibility-bento shadow-xs">
+                    <div class="bg-primary-subtle text-primary p-3 rounded-circle d-inline-flex mb-3">
+                        <i class="bi bi-building fs-4"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-2 font-ml-heading">പരമ്പരാഗത പണ്ഡിത മേൽനോട്ടം</h5>
+                    <p class="text-muted small mb-0 font-ml-body" style="line-height: 1.85;">
+                        വാദി ഇർഫാൻ കോടമ്പുഴ ദാറുൽ മആരിഫിന്റെ സ്ഥാപിതമായ അക്കാദമിക് പാരമ്പര്യത്തിൽ നിർമ്മിച്ച ആധികാരിക ഉള്ളടക്കം.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="credibility-bento shadow-xs">
+                    <div class="bg-success-subtle text-success p-3 rounded-circle d-inline-flex mb-3">
+                        <i class="bi bi-person-check fs-4"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-2 font-ml-heading">പ്രത്യേക മെന്റർ സപ്പോർട്ട്</h5>
+                    <p class="text-muted small mb-0 font-ml-body" style="line-height: 1.85;">
+                        ഓരോ വിദ്യാർത്ഥിക്കും പഠനത്തിൽ സംശയങ്ങൾ തീർക്കാനും പുരോഗതി വിലയിരുത്താനും നിയോഗിക്കപ്പെട്ട അക്കാദമിക് മെന്റർമാർ.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="credibility-bento shadow-xs">
+                    <div class="bg-warning-subtle text-warning-emphasis p-3 rounded-circle d-inline-flex mb-3">
+                        <i class="bi bi-truck fs-4"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-2 font-ml-heading">തപാൽ വഴി പുസ്തകങ്ങൾ</h5>
+                    <p class="text-muted small mb-0 font-ml-body" style="line-height: 1.85;">
+                        ഓൺലൈൻ ക്ലാസുകൾക്കൊപ്പം പഠിക്കാൻ ഔദ്യോഗികമായി അച്ചടിച്ച പഠനപുസ്തകങ്ങൾ നിങ്ങളുടെ മേൽവിലാസത്തിൽ നേരിട്ടെത്തുന്നു.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="credibility-bento shadow-xs">
+                    <div class="bg-info-subtle text-info-emphasis p-3 rounded-circle d-inline-flex mb-3">
+                        <i class="bi bi-award fs-4"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-2 font-ml-heading">അംഗീകൃത സർട്ടിഫിക്കറ്റ്</h5>
+                    <p class="text-muted small mb-0 font-ml-body" style="line-height: 1.85;">
+                        കോഴ്സ് വിജയകരമായി പൂർത്തിയാക്കുമ്പോൾ ദാറുൽ മആരിഫ് പബ്ലിക്കേഷൻ ട്രസ്റ്റിന്റെ ഔദ്യോഗിക കോഴ്സ് കംപ്ലീഷൻ സർട്ടിഫിക്കറ്റ്.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Interactive Pricing & Guarantee Bento -->
+    <div class="mb-5 py-3">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="bento-card p-4 p-md-5 shadow-sm text-center position-relative overflow-hidden" style="border: 2px solid #C7D2FE;">
+                    <div class="badge bg-primary text-white px-3 py-1.5 rounded-pill small fw-bold text-uppercase mb-3">
+                        Complete Educational Package
+                    </div>
+                    <h3 class="h2 fw-bold text-dark font-serif-heading mb-2">Transparent, One-Time Enrollment Fee</h3>
+                    <p class="text-muted small mb-4 font-ml-body">
+                        മറ്റു യാതൊരുവിധ മറഞ്ഞ ചാർജ്ജുകളോ പ്രതിമാസ ഫീസുകളോ ഇല്ല.
+                    </p>
+
+                    <div class="my-4 p-4 rounded-4 bg-light border text-start">
+                        <div class="row g-3">
+                            <div class="col-md-6 d-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                                <span class="small text-dark font-ml-body">മുഴുവൻ വീഡിയോ ക്ലാസുകളിലേക്കും ആജീവനാന്ത ആക്സസ്</span>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                                <span class="small text-dark font-ml-body">ഔദ്യോഗിക പഠനപുസ്തകം പോസ്റ്റൽ ഡെലിവറി സൗജന്യം</span>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                                <span class="small text-dark font-ml-body">വ്യക്തിഗത മെന്ററുടെ നിരന്തര മാർഗ്ഗനിർദ്ദേശം</span>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                                <span class="small text-dark font-ml-body">പ്രതിവാര തത്സമയ സംശയനിവാരണ സെഷനുകൾ</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="#courses" class="btn btn-primary btn-lg rounded-pill px-5 py-2.5 fw-semibold shadow-xs">
+                        <span>Enroll Now (ഇപ്പോൾ തന്നെ പ്രവേശനം നേടുക)</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Visible FAQ Accordion -->
+    <div class="mb-5 py-3">
+        <div class="text-center mb-4">
+            <span class="badge bg-secondary-subtle text-dark px-3 py-1.5 rounded-pill small fw-semibold text-uppercase mb-2">
+                Frequently Asked Questions
+            </span>
+            <h2 class="h3 fw-bold text-dark font-serif-heading mb-1">Common Questions (പതിവു ചോദ്യങ്ങൾ)</h2>
+            <p class="text-muted small mb-0 font-ml-body">നിങ്ങളുടെ സംശയങ്ങൾക്കുള്ള പെട്ടെന്നുള്ള മറുപടികൾ.</p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="accordion curriculum-accordion" id="faqAccordion">
+                    <div class="accordion-item shadow-xs">
+                        <h2 class="accordion-header" id="faqOne">
+                            <button class="accordion-button collapsed font-ml-heading" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFaqOne">
+                                <strong>ആർക്കൊക്കെ ഈ കോഴ്സുകളിൽ ചേരാൻ സാധിക്കും?</strong>
+                            </button>
+                        </h2>
+                        <div id="collapseFaqOne" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body p-3 text-muted small font-ml-body" style="line-height: 1.85;">
+                                വിദ്യാർത്ഥികൾ, ജോലി ചെയ്യുന്നവർ, പ്രവാസികൾ, വീട്ടമ്മമാർ തുടങ്ങി അടിസ്ഥാന വിജ്ഞാനം ആഗ്രഹിക്കുന്ന ഏതൊരാൾക്കും പ്രായപരിധിയില്ലാതെ കോഴ്സിൽ ചേരാം. അൽ മർഅ കോഴ്സ് വനിതകൾക്ക് മാത്രമായുള്ളതാണ്.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item shadow-xs">
+                        <h2 class="accordion-header" id="faqTwo">
+                            <button class="accordion-button collapsed font-ml-heading" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFaqTwo">
+                                <strong>ക്ലാസുകൾ ഏത് സമയത്താണ് നടക്കുന്നത്?</strong>
+                            </button>
+                        </h2>
+                        <div id="collapseFaqTwo" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body p-3 text-muted small font-ml-body" style="line-height: 1.85;">
+                                എല്ലാ ക്ലാസുകളും റെക്കോർഡഡ് വീഡിയോകളായി പോർട്ടലിൽ ലഭ്യമാണ്. വിദ്യാർത്ഥിക്ക് അവരുടെ സൗകര്യപ്രദമായ ഏതു സമയത്തും മൊബൈലിലോ കമ്പ്യൂട്ടറിലോ കാണാവുന്നതാണ്. കൂടാതെ ആഴ്ചയിൽ ഒരു ദിവസം ലൈവ് സംശയനിവാരണ സെഷനും ഉണ്ടാകും.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item shadow-xs">
+                        <h2 class="accordion-header" id="faqThree">
+                            <button class="accordion-button collapsed font-ml-heading" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFaqThree">
+                                <strong>പഠനപുസ്തകങ്ങൾ എങ്ങനെയാണ് ലഭിക്കുന്നത്?</strong>
+                            </button>
+                        </h2>
+                        <div id="collapseFaqThree" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body p-3 text-muted small font-ml-body" style="line-height: 1.85;">
+                                രജിസ്ട്രേഷൻ പൂർത്തിയായി ഫീസ് അടച്ച് കഴിഞ്ഞാൽ, അപേക്ഷയിൽ നൽകിയിരിക്കുന്ന പിൻകോഡിലുള്ള തപാൽ മേൽവിലാസത്തിലേക്ക് പുസ്തകങ്ങൾ സ്പീഡ് പോസ്റ്റിൽ അയക്കുന്നതാണ്.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item shadow-xs">
+                        <h2 class="accordion-header" id="faqFour">
+                            <button class="accordion-button collapsed font-ml-heading" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFaqFour">
+                                <strong>പരീക്ഷകളും സർട്ടിഫിക്കറ്റും എങ്ങനെയാണ്?</strong>
+                            </button>
+                        </h2>
+                        <div id="collapseFaqFour" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body p-3 text-muted small font-ml-body" style="line-height: 1.85;">
+                                കോഴ്സ് പൂർത്തിയാകുമ്പോൾ പോർട്ടൽ വഴി ലളിതമായ ഓൺലൈൻ മൂല്യനിർണ്ണയം നടക്കും. വിജയകരമായി പൂർത്തിയാക്കുന്ന എല്ലാ പഠിതാക്കൾക്കും ദാറുൽ മആരിഫിന്റെ ഔദ്യോഗിക സർട്ടിഫിക്കറ്റ് ലഭിക്കുന്നതാണ്.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 60s Preview Trailer Modal -->
+<div class="modal fade" id="trailerModal" tabindex="-1" aria-labelledby="trailerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden bg-dark text-white">
+            <div class="modal-header border-0 pb-0">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-primary rounded-pill px-2.5 py-1 small">Course Preview</span>
+                    <h5 class="modal-title fw-bold mb-0 text-white" id="trailerModalLabel">Darul Ma'arif Online - Course Overview</h5>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="ratio ratio-16x9 rounded-3 overflow-hidden shadow">
+                    {% if curriculum_classes.first and curriculum_classes.first.youtube_video_id %}
+                    <iframe src="https://www.youtube-nocookie.com/embed/{{ curriculum_classes.first.youtube_video_id }}?rel=0&modestbranding=1" title="Course Trailer" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    {% else %}
+                    <div class="w-100 h-100 bg-black d-flex flex-column align-items-center justify-content-center text-center p-4">
+                        <i class="bi bi-play-circle display-4 text-primary mb-2"></i>
+                        <h6 class="text-white">Darul Ma'arif Online Course Trailer</h6>
+                        <small class="text-white-50">High-Definition Islamic Educational Video Series</small>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="mt-3 text-center">
+                    <a href="#courses" class="btn btn-primary rounded-pill px-4 py-2 small fw-semibold" data-bs-dismiss="modal">
+                        Browse All Courses & Register
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

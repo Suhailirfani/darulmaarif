@@ -8,6 +8,9 @@
     <div class="col-md-8">
         <div class="card shadow-sm mb-5 border-0 rounded-4 overflow-hidden">
             <div class="card-header text-center py-4 text-white" style="background: linear-gradient(135deg, #4d0b5a, #b10f54);">
+                {% if registration.course %}
+                <div class="badge bg-white text-dark mb-2 px-3 py-1 rounded-pill fw-semibold">{{ registration.course.title }} ({{ registration.course.title_ml }})</div>
+                {% endif %}
                 <h3 class="mb-0 fw-bold">അവസാന ഘട്ടം: പേയ്‌മെന്റ് പൂർത്തിയാക്കുക</h3>
                 <p class="mb-0 text-white-50 mt-1" style="font-size: 0.9rem;">Final Step: Complete Your Registration by Paying</p>
             </div>
@@ -28,14 +31,18 @@
                 <div class="bg-light p-3 rounded-4 mb-4 border text-start">
                     <p class="fw-bold text-dark mb-2"><i class="bi bi-receipt me-1"></i> ഫീസ് (Fees):</p>
                     <ul class="mb-0 text-muted small ps-3">
-                        <li class="text-dark"><strong>ആകെ തുക: ₹400</strong></li>
+                        <li class="text-dark"><strong>ആകെ തുക: ₹{{ registration.course.fee|default:"400" }}</strong></li>
                     </ul>
                 </div>
 
                 <!-- QR payment and Instructions -->
                 <div class="text-center my-4 p-4 bg-white border rounded-4 shadow-xs">
                     <h6 class="fw-bold text-dark mb-3"><i class="bi bi-qr-code-scan me-1 text-brand"></i> സ്കാൻ ചെയ്ത് പണമടക്കുക (Scan & Pay)</h6>
+                    {% if registration.course.qr_code_image %}
+                    <img src="{{ registration.course.qr_code_image.url }}" alt="Payment QR Code" class="img-fluid rounded mb-3 shadow" style="max-width: 250px; border: 1px solid #ddd; padding: 10px;">
+                    {% else %}
                     <img src="{% static 'img/DMIC PAY QR.jpeg' %}" alt="Payment QR Code" class="img-fluid rounded mb-3 shadow" style="max-width: 250px; border: 1px solid #ddd; padding: 10px;">
+                    {% endif %}
                     <p class="text-muted small mb-0">Google Pay, PhonePe, Paytm അല്ലെങ്കിൽ മറ്റേതെങ്കിലും UPI ആപ്പുകൾ ഉപയോഗിച്ച് മുകളിലെ QR കോഡ് സ്കാൻ ചെയ്യാവുന്നതാണ്.</p>
                 </div>
 
@@ -56,6 +63,11 @@
                 <form method="post" enctype="multipart/form-data" class="text-start mt-4">
                     {% csrf_token %}
                     
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-muted small">Paid Amount (₹) / അടച്ച തുക</label>
+                        {{ form.paid_amount }}
+                    </div>
+
                     <div class="mb-3">
                         <label class="form-label fw-bold text-muted small">Transaction Time and Date (പണമടച്ച തീയതിയും സമയവും) <span class="text-danger">*</span></label>
                         {{ form.transaction_time_and_date }}

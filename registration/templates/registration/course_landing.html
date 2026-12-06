@@ -1,0 +1,145 @@
+{% extends 'registration/base.html' %}
+{% load static %}
+
+{% block title %}{{ course.title_ml|default:course.title }} - ദാറുൽ മആരിഫ് ഓൺലൈൻ{% endblock %}
+
+{% block content %}
+<style>
+    .course-hero-banner {
+        position: relative;
+        background: radial-gradient(circle at 80% 20%, #1E1B4B 0%, #09090B 75%);
+        border: 1px solid #27272A;
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        color: #FFFFFF;
+        padding: 3.5rem 2.25rem;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    }
+</style>
+
+<div class="course-hero-banner mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <a href="{% url 'home' %}" class="btn btn-sm btn-outline-light rounded-pill mb-3 px-3">
+                <i class="bi bi-arrow-left me-1"></i> All Courses (കോഴ്സുകൾ)
+            </a>
+            <div class="mb-2">
+                <span class="badge bg-primary text-white px-3 py-1 rounded-pill fw-bold">
+                    Code: {{ course.code|default:"DMIC" }}
+                </span>
+                {% if course.is_registration_open %}
+                    <span class="badge bg-success text-white px-3 py-1 rounded-pill fw-bold ms-1">
+                        {{ course.badge_text|default:"Admission Open" }}
+                    </span>
+                {% else %}
+                    <span class="badge bg-secondary text-white px-3 py-1 rounded-pill fw-bold ms-1">
+                        Registration Closed
+                    </span>
+                {% endif %}
+            </div>
+            <h1 class="display-5 fw-bold mb-2 font-ml-heading">
+                {{ course.title_ml|default:course.title }}
+            </h1>
+            <h4 class="text-white-50 mb-3 font-serif-heading">{{ course.subtitle|default:course.title }}</h4>
+            <p class="lead text-white-50 mb-4 font-ml-body" style="max-width: 600px; font-size: 1.05rem; line-height: 1.85;">
+                {{ course.description|default:"ദാറുൽ മആരിഫ് ഇസ്‌ലാമിക് സെന്റർ (DMIC) സംഘടിപ്പിക്കുന്ന സമഗ്ര ഓൺലൈൻ പഠന പദ്ധതി." }}
+            </p>
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+                {% if course.is_registration_open %}
+                    <a href="{% url 'course_register' slug=course.slug %}" class="btn btn-primary btn-lg rounded-pill px-4 py-2.5 shadow-sm fw-semibold">
+                        <i class="bi bi-pencil-square me-1"></i> ഇപ്പോൾ രജിസ്റ്റർ ചെയ്യുക (Register Now)
+                    </a>
+                {% else %}
+                    <button class="btn btn-secondary rounded-pill px-4 py-2" disabled>
+                        <i class="bi bi-lock-fill me-1"></i> Registration Closed
+                    </button>
+                {% endif %}
+                <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-25 px-3 py-2 rounded-pill fs-6 fw-bold">
+                    Fee: {{ course.fee_details|default:"₹500" }}
+                </span>
+            </div>
+        </div>
+        <div class="col-lg-4 text-center">
+            <div class="p-3 bg-white bg-opacity-10 rounded-4 border border-white border-opacity-25 shadow-lg">
+                {% if course.poster_image %}
+                    <img src="{{ course.poster_image.url }}" alt="{{ course.title }}" class="img-fluid rounded-3 shadow mb-2" style="max-height: 250px;">
+                {% else %}
+                    <img src="{% static 'img/BOOK.png' %}" alt="{{ course.title }}" class="img-fluid rounded-3 shadow mb-2" style="max-height: 250px;">
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-lg-8">
+        <div class="bento-card p-4 p-md-5 mb-4 shadow-sm">
+            <h3 class="fw-bold mb-3 text-dark font-ml-heading">
+                കോഴ്സിനെക്കുറിച്ച് (About Course)
+            </h3>
+            <div class="text-secondary font-ml-body" style="font-size: 1.05rem; line-height: 1.85;">
+                {{ course.description|linebreaks }}
+            </div>
+
+            <h5 class="fw-bold mt-4 mb-3 text-dark font-ml-heading">പഠന സവിശേഷതകൾ (Key Highlights):</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3 border font-ml-body">
+                        <i class="bi bi-camera-video-fill text-primary me-2"></i> <strong>റെക്കോർഡഡ് വീഡിയോകൾ:</strong> എപ്പോൾ വേണമെങ്കിലും കാണാം
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3 border font-ml-body">
+                        <i class="bi bi-shield-check text-success me-2"></i> <strong>അറ്റൻഡൻസ്:</strong> ഓരോ ക്ലാസും പൂർത്തിയാക്കൽ നിർബന്ധം
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3 border font-ml-body">
+                        <i class="bi bi-person-heart text-danger me-2"></i> <strong>മെന്റർ സപ്പോർട്ട്:</strong> പഠന പുരോഗതി വിലയിരുത്തൽ
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3 border font-ml-body">
+                        <i class="bi bi-award-fill text-warning me-2"></i> <strong>സർട്ടിഫിക്കറ്റ്:</strong> DMIC നൽകുന്ന അംഗീകൃത രേഖ
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="bento-card p-4 mb-4 shadow-sm">
+            <h5 class="fw-bold mb-3 text-dark font-ml-heading">അഡ്മിഷൻ വിവരങ്ങൾ</h5>
+            <ul class="list-unstyled mb-4 font-ml-body">
+                <li class="mb-2 d-flex justify-content-between">
+                    <span class="text-muted">രജിസ്ട്രേഷൻ ഫീസ്:</span>
+                    <strong class="text-dark">{{ course.fee_details|default:"₹500" }}</strong>
+                </li>
+                <li class="mb-2 d-flex justify-content-between">
+                    <span class="text-muted">പഠന മാധ്യമം:</span>
+                    <strong class="text-dark">മലയാളം</strong>
+                </li>
+                <li class="mb-2 d-flex justify-content-between">
+                    <span class="text-muted">പ്ലാറ്റ്‌ഫോം:</span>
+                    <strong class="text-dark">ദാറുൽ മആരിഫ് ഓൺലൈൻ</strong>
+                </li>
+            </ul>
+
+            {% if course.is_registration_open %}
+                <div class="d-grid mb-3">
+                    <a href="{% url 'course_register' slug=course.slug %}" class="btn btn-primary rounded-pill py-2.5 fw-semibold shadow-xs">
+                        <i class="bi bi-pencil-square me-1"></i> രജിസ്റ്റർ ചെയ്യുക
+                    </a>
+                </div>
+            {% endif %}
+
+            <div class="text-center pt-3 border-top">
+                <small class="text-muted d-block mb-1">സഹായത്തിന് ബന്ധപ്പെടുക:</small>
+                <a href="https://wa.me/919544241067" target="_blank" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                    <i class="bi bi-whatsapp me-1"></i> WhatsApp Support
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

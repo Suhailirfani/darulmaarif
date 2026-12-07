@@ -20,7 +20,7 @@
 <div class="course-hero-banner mb-5">
     <div class="row align-items-center g-4">
         <div class="col-lg-8">
-            <a href="{% url 'home' %}" class="btn btn-sm btn-outline-light rounded-pill mb-3 px-3">
+            <a href="{% url 'home' %}{% if user.is_authenticated %}?browse=1{% endif %}" class="btn btn-sm btn-outline-light rounded-pill mb-3 px-3">
                 <i class="bi bi-arrow-left me-1"></i> All Courses (കോഴ്സുകൾ)
             </a>
             <div class="mb-2">

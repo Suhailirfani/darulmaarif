@@ -22,7 +22,10 @@ def redirect_to_referer_or_dashboard(request):
         return redirect(referer)
     return redirect('admin_dashboard')
 
+@never_cache
 def home_view(request):
+    if request.user.is_authenticated and request.GET.get('browse') != '1':
+        return redirect('dashboard')
     courses = Course.objects.filter(is_active=True).order_by('order', 'id')
     total_courses = courses.count()
     curriculum_classes = CourseClass.objects.all().order_by('order')[:8]

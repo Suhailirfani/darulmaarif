@@ -611,7 +611,7 @@ class RegistrationEditTestCase(TestCase):
             'reg_id': self.reg.id,
             'new_password': 'hacked123',
         })
-        self.assertRedirects(unauth_resp, reverse('home'))
+        self.assertRedirects(unauth_resp, reverse('home'), target_status_code=302)
         student_user = User.objects.get(username='9876543210')
         self.assertFalse(student_user.check_password('hacked123'))
 
@@ -639,3 +639,30 @@ class RegistrationEditTestCase(TestCase):
         })
         student_user.refresh_from_db()
         self.assertTrue(student_user.check_password(f"APP-{self.reg.application_number}"))
+
+
+    def test_signed_in_user_opening_site_redirects_to_dashboard(self):
+        # 1. Anonymous user sees Home page normally
+        anon_resp = self.client.get(reverse('home'))
+        self.assertEqual(anon_resp.status_code, 200)
+
+        # 2. Signed-in student opening '/' goes straight to student dashboard
+        self.client.login(username='9876543210', password=f"APP-{self.reg.application_number}")
+        stu_resp = self.client.get(reverse('home'), follow=True)
+        self.assertRedirects(stu_resp, reverse('student_dashboard'))
+
+        # Signed-in student can still browse courses via ?browse=1
+        browse_resp = self.client.get(f"{reverse('home')}?browse=1")
+        self.assertEqual(browse_resp.status_code, 200)
+
+        # 3. Signed-in admin opening '/' goes straight to admin dashboard
+        self.client.login(username='admin_test', password='password123')
+        adm_resp = self.client.get(reverse('home'), follow=True)
+        self.assertRedirects(adm_resp, reverse('admin_dashboard'))
+
+        # 4. Signed-in mentor opening '/' goes straight to mentor dashboard
+        mentor_user = User.objects.create_user(username='9000011111', password='password123', first_name='Mentor One')
+        UserProfile.objects.create(user=mentor_user, role='MENTOR')
+        self.client.login(username='9000011111', password='password123')
+        men_resp = self.client.get(reverse('home'), follow=True)
+        self.assertRedirects(men_resp, reverse('mentor_dashboard'))

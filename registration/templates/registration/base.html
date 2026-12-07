@@ -236,7 +236,7 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto align-items-lg-center">
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'home' %}"><i class="bi bi-house-door me-1"></i>Home</a>
+                        <a class="nav-link" href="{% url 'home' %}{% if user.is_authenticated %}?browse=1{% endif %}"><i class="bi bi-house-door me-1"></i>Home</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'al_mara_landing' %}">അൽ മർഅ</a>

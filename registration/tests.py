@@ -666,3 +666,30 @@ class RegistrationEditTestCase(TestCase):
         self.client.login(username='9000011111', password='password123')
         men_resp = self.client.get(reverse('home'), follow=True)
         self.assertRedirects(men_resp, reverse('mentor_dashboard'))
+
+
+    def test_navbar_shows_all_active_courses_dropdown(self):
+        from registration.models import Course
+
+        Course.objects.create(
+            title="New Nav Course",
+            title_ml="പുതിയ നാവിഗേഷൻ കോഴ്സ്",
+            slug="new-nav-course",
+            code="NNC",
+            is_active=True,
+            is_registration_open=True,
+        )
+        Course.objects.create(
+            title="Hidden Inactive Course",
+            slug="hidden-inactive",
+            code="HID",
+            is_active=False,
+        )
+
+        resp = self.client.get(reverse('login'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'navCoursesDropdown')
+        self.assertContains(resp, 'പുതിയ നാവിഗേഷൻ കോഴ്സ്')
+        self.assertContains(resp, '/courses/new-nav-course/')
+        self.assertContains(resp, 'All Courses (എല്ലാ കോഴ്സുകളും)')
+        self.assertNotContains(resp, 'Hidden Inactive Course')

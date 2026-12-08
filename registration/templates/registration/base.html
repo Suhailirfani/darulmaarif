@@ -238,8 +238,28 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'home' %}{% if user.is_authenticated %}?browse=1{% endif %}"><i class="bi bi-house-door me-1"></i>Home</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'al_mara_landing' %}">അൽ മർഅ</a>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navCoursesDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-journal-bookmark me-1"></i>Courses
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 p-2" aria-labelledby="navCoursesDropdown">
+                            {% for nav_course in nav_courses %}
+                                <li>
+                                    <a class="dropdown-item rounded-2 py-2" href="{% if nav_course.slug == 'al-mara' %}{% url 'al_mara_landing' %}{% else %}{% url 'course_landing' slug=nav_course.slug %}{% endif %}">
+                                        <span class="fw-semibold d-block">{{ nav_course.title_ml|default:nav_course.title }}</span>
+                                        {% if nav_course.title_ml %}<small class="text-muted">{{ nav_course.title }}</small>{% endif %}
+                                    </a>
+                                </li>
+                            {% empty %}
+                                <li><span class="dropdown-item text-muted small">No active courses</span></li>
+                            {% endfor %}
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li>
+                                <a class="dropdown-item rounded-2 py-2 fw-semibold text-primary" href="{% url 'home' %}{% if user.is_authenticated %}?browse=1{% endif %}#courses">
+                                    <i class="bi bi-grid me-1"></i> All Courses (എല്ലാ കോഴ്സുകളും)
+                                </a>
+                            </li>
+                        </ul>
                     </li>
                     {% if user.is_authenticated %}
                         <li class="nav-item">

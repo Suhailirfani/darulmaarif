@@ -5,10 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#09090B">
-    <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}?v=2" sizes="16x16 32x32 64x64">
-    <link rel="shortcut icon" type="image/png" href="{% static 'img/favicon.png' %}?v=2">
-    <link rel="apple-touch-icon" href="{% static 'img/favicon.png' %}?v=2">
-    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}?v=4" sizes="16x16 32x32 64x64 192x192">
+    <link rel="shortcut icon" type="image/png" href="{% static 'img/favicon.png' %}?v=4">
+    <link rel="apple-touch-icon" href="{% static 'img/icon-192.png' %}?v=4">
+    <link rel="manifest" href="{% static 'manifest.json' %}?v=4">
     <title>{% block title %}Darul Ma'arif Online{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
@@ -208,6 +208,21 @@
             box-shadow: var(--shadow-hover);
         }
 
+        .navbar-logo-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #FFFFFF;
+            object-fit: contain;
+            padding: 2px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+            flex-shrink: 0;
+        }
+        .brand-text {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 0.45rem;
+        }
         .brand-main, .brand-sub {
             display: inline;
         }
@@ -220,22 +235,33 @@
                 justify-content: space-between;
             }
             .navbar-brand {
-                display: flex;
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 0.1rem;
+                display: inline-flex;
+                flex-direction: row;
+                align-items: center;
+                gap: 0.6rem;
                 line-height: 1.15;
                 margin-right: 0.75rem;
                 min-width: 0;
             }
+            .navbar-logo-icon {
+                width: 38px;
+                height: 38px;
+            }
+            .brand-text {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.08rem;
+                min-width: 0;
+            }
             .brand-main {
                 display: block;
-                font-size: 1.35rem;
+                font-size: 1.28rem;
                 line-height: 1.15;
             }
             .brand-sub {
                 display: block;
-                font-size: 0.9rem;
+                font-size: 0.85rem;
                 font-weight: 600;
                 opacity: 0.88;
                 line-height: 1.15;
@@ -251,7 +277,11 @@
     <nav class="navbar navbar-expand-lg navbar-dark {% block navbar_mb %}mb-4{% endblock %}">
         <div class="container">
             <a class="navbar-brand" href="{% url 'home' %}">
-                <span class="brand-main">ദാറുൽ മആരിഫ്</span> <span class="brand-sub">ഓൺലൈൻ</span>
+                <img src="{% static 'img/favicon.png' %}?v=4" alt="Darul Ma'arif Online" class="navbar-logo-icon">
+                <span class="brand-text">
+                    <span class="brand-main">ദാറുൽ മആരിഫ്</span>
+                    <span class="brand-sub">ഓൺലൈൻ</span>
+                </span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
@@ -345,10 +375,10 @@
             <div class="modal-content rounded-4 border-0 shadow">
                 <div class="modal-header border-0 pb-0" style="background: linear-gradient(135deg, #4d0b5a, #b10f54); color: white; border-top-left-radius: 1rem; border-top-right-radius: 1rem;">
                     <div class="d-flex align-items-center gap-2 py-2">
-                        <i class="bi bi-phone fs-3"></i>
+                        <img src="{% static 'img/favicon.png' %}?v=4" alt="Darul Ma'arif Online" style="width: 38px; height: 38px; border-radius: 10px; background: #fff; padding: 2px;">
                         <div>
                             <h5 class="modal-title fw-bold mb-0" id="pwaInstallModalLabel">Install App (ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യാം)</h5>
-                            <small class="opacity-75">അൽ മർഅ ഓൺലൈൻ ദർസ്</small>
+                            <small class="opacity-75">ദാറുൽ മആരിഫ് ഓൺലൈൻ ദർസ് പോർട്ടൽ</small>
                         </div>
                     </div>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -387,6 +417,7 @@
 
     <footer class="text-center py-5 mt-5" style="background-color: #f1f1f1; border-top: 1px solid #e0e0e0;">
         <div class="container">
+            <img src="{% static 'img/dmic-logo.png' %}?v=4" alt="Darul Ma'arif Online Courses" class="mb-3 shadow-xs" style="max-height: 82px; border-radius: 12px; background: #ffffff; padding: 6px 10px;">
             <h6 class="fw-bold mb-2" style="color: #4d0b5a; letter-spacing: 1px;">DARUL MA'ARIF PUBLICATION TRUST</h6>
             <p class="mb-0 text-muted small">WADEE IRFAN, KODAMPUZHA</p>
             <p class="mb-0 text-muted small">FAROOK COLLEGE, P O</p>

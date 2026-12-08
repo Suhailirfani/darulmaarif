@@ -5,7 +5,12 @@
 
 {% block content %}
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Oswald:wght@700&display=swap');
+
+    .creator-page-wrap {
+        max-width: 100%;
+        overflow-x: clip;
+    }
 
     .creator-hero {
         position: relative;
@@ -40,17 +45,101 @@
     }
     .arabic-title-main {
         font-family: 'Aref Ruqaa', 'Amiri', serif;
-        font-size: clamp(2.2rem, 5vw, 3.6rem);
+        font-size: clamp(1.85rem, 6.5vw, 3.5rem);
         font-weight: 700;
         color: #FDE68A;
         text-shadow: 0 4px 20px rgba(212, 175, 55, 0.25);
         line-height: 1.35;
         direction: rtl;
+        text-align: left;
     }
     .gold-pill {
         background: rgba(212, 175, 55, 0.16);
         border: 1px solid rgba(253, 230, 138, 0.4);
         color: #FDE68A;
+        white-space: normal !important;
+        text-align: left;
+        max-width: 100%;
+        min-width: 0;
+        flex: 0 1 auto;
+        line-height: 1.45;
+        display: inline-block;
+        overflow-wrap: break-word;
+        word-break: break-word;
+        border-radius: 14px !important;
+    }
+    .fee-pill-wrap {
+        white-space: normal !important;
+        max-width: 100%;
+        min-width: 0;
+        line-height: 1.4;
+        display: inline-block;
+    }
+
+    /* Glossy Blue REGISTER NOW! Button matching uploaded reference */
+    .btn-register-glossy {
+        position: relative;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        background: linear-gradient(180deg, #1b95d6 0%, #0c78b8 55%, #0867a1 100%);
+        border: 3px solid #096399;
+        border-radius: 16px;
+        padding: 0.65rem 1.85rem 0.7rem 1.85rem;
+        min-width: 190px;
+        max-width: 100%;
+        color: #FFFFFF !important;
+        overflow: hidden;
+        box-shadow: 0 8px 20px rgba(8, 103, 161, 0.45), inset 0 2px 1px rgba(255, 255, 255, 0.45);
+        transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+        line-height: 1;
+        text-align: center;
+    }
+    .btn-register-glossy::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(128deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.14) 47%, rgba(255, 255, 255, 0) 47.5%);
+        pointer-events: none;
+    }
+    .btn-register-glossy:hover {
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: 0 12px 26px rgba(8, 103, 161, 0.6), inset 0 2px 2px rgba(255, 255, 255, 0.55);
+        filter: brightness(1.06);
+        color: #FFFFFF !important;
+    }
+    .btn-register-glossy:active {
+        transform: translateY(0) scale(0.99);
+    }
+    .btn-register-glossy .reg-top {
+        position: relative;
+        z-index: 1;
+        font-family: 'Oswald', 'Plus Jakarta Sans', sans-serif;
+        font-size: 1.55rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #FFFFFF;
+        text-shadow: 0 2px 3px rgba(5, 62, 99, 0.65);
+        line-height: 1.02;
+    }
+    .btn-register-glossy .reg-bottom {
+        position: relative;
+        z-index: 1;
+        font-family: 'Oswald', 'Plus Jakarta Sans', sans-serif;
+        font-size: 2.55rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: #FFFFFF;
+        text-shadow: 0 3px 4px rgba(5, 62, 99, 0.7);
+        line-height: 0.96;
+        margin-top: 2px;
     }
     .question-quote-box {
         background: rgba(255, 255, 255, 0.06);
@@ -67,12 +156,16 @@
         box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 0 0 6px rgba(212, 175, 55, 0.08);
         position: relative;
         max-width: 310px;
-        margin: 0 auto;
+        width: 100%;
+        margin: 0.75rem auto 0 auto;
     }
     .book-mockup-inner {
         border: 1px solid rgba(253, 230, 138, 0.35);
         border-radius: 12px;
         padding: 1.75rem 1.25rem;
+    }
+    .book-mockup-inner .arabic-title-main {
+        text-align: center;
     }
     .feature-tile {
         background: #FFFFFF;
@@ -110,17 +203,107 @@
         position: relative;
         overflow: hidden;
     }
+
+    /* Mobile Responsive Polish (<= 576px) */
+    @media (max-width: 576px) {
+        .creator-hero {
+            padding: 1.5rem 1rem;
+            border-radius: 16px;
+        }
+        .creator-hero .hero-top-bar {
+            flex-direction: column;
+            align-items: flex-start !important;
+            gap: 0.6rem !important;
+        }
+        .gold-pill {
+            font-size: 0.78rem !important;
+            padding: 0.45rem 0.8rem !important;
+            width: 100%;
+        }
+        .arabic-title-main {
+            text-align: center;
+            font-size: 2rem;
+        }
+        .creator-hero h1 {
+            font-size: 1.35rem !important;
+            text-align: center;
+        }
+        .creator-hero .hero-en-sub {
+            font-size: 0.92rem !important;
+            text-align: center;
+        }
+        .question-quote-box {
+            padding: 0.9rem 1rem;
+        }
+        .question-quote-box p {
+            font-size: 0.93rem !important;
+            line-height: 1.75 !important;
+        }
+        .hero-cta-row {
+            flex-direction: column;
+            align-items: center !important;
+            text-align: center;
+            gap: 0.85rem !important;
+        }
+        .btn-register-glossy {
+            padding: 0.55rem 1.65rem 0.6rem 1.65rem;
+            min-width: 175px;
+            border-radius: 14px;
+        }
+        .btn-register-glossy .reg-top {
+            font-size: 1.35rem;
+        }
+        .btn-register-glossy .reg-bottom {
+            font-size: 2.15rem;
+        }
+        .fee-pill-wrap {
+            font-size: 0.88rem !important;
+            padding: 0.55rem 0.95rem !important;
+        }
+        .book-mockup-card {
+            max-width: 270px;
+            padding: 1.5rem 1.1rem;
+            margin-top: 1.25rem;
+        }
+        .book-mockup-inner {
+            padding: 1.25rem 0.9rem;
+        }
+        .author-card {
+            border-radius: 16px;
+            text-align: center;
+        }
+        .author-card p {
+            font-size: 0.94rem !important;
+            text-align: left;
+        }
+        .feature-tile {
+            padding: 1.15rem;
+            border-radius: 14px;
+        }
+        .cta-banner {
+            border-radius: 16px;
+        }
+        .cta-actions-row {
+            flex-direction: column;
+            align-items: center !important;
+        }
+        .cta-actions-row .btn-secondary-cta {
+            width: 100%;
+            max-width: 260px;
+        }
+    }
 </style>
 
+<div class="creator-page-wrap">
 <!-- 1. Hero Section -->
-<div class="creator-hero mb-5">
+<div class="creator-hero mb-4 mb-md-5">
     <div class="row align-items-center g-4">
         <div class="col-lg-8">
-            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3 hero-top-bar">
                 <a href="{% url 'home' %}{% if user.is_authenticated %}?browse=1{% endif %}" class="btn btn-sm btn-outline-light rounded-pill px-3">
                     <i class="bi bi-arrow-left me-1"></i> All Courses
                 </a>
-                <span class="badge gold-pill rounded-pill px-3 py-2 small fw-semibold font-ml-body">
+                <span class="badge gold-pill px-3 py-2 small fw-semibold font-ml-body">
                     <i class="bi bi-stars me-1"></i> പണ്ഡിതന്മാർക്കും പഠിതാക്കൾക്കും ഇതാ ഒരു സുവർണ്ണാവസരം
                 </span>
             </div>
@@ -130,7 +313,7 @@
             <h1 class="h2 fw-bold text-white font-ml-heading mb-1" style="line-height: 1.35;">
                 {{ course.title_ml|default:"ഈ പ്രപഞ്ചത്തിനൊരു സ്രഷ്ടാവ് ഉണ്ടോ?" }}
             </h1>
-            <p class="text-white-50 fw-semibold mb-4" style="font-size: 1.05rem;">
+            <p class="text-white-50 fw-semibold mb-4 hero-en-sub" style="font-size: 1.05rem;">
                 {{ course.title|default:"Does the Universe Have a Creator?" }}
                 {% if course.code %}<span class="badge bg-white bg-opacity-10 text-white-50 border border-white border-opacity-25 ms-2">{{ course.code }}</span>{% endif %}
             </p>
@@ -142,23 +325,24 @@
                     ഉണ്ടെങ്കിൽ തന്നെ, അതാരാവണം...? എങ്ങനെയാവണം...?<br>
                     അവന്റെ സൃഷ്ടി വൈഭവങ്ങൾ എന്തൊക്കെ...?
                 </p>
-                <div class="fw-bold" style="color: #FDE68A; font-size: 1.08rem;">
+                <div class="fw-bold" style="color: #FDE68A; font-size: 1.05rem;">
                     <i class="bi bi-compass-fill me-1"></i> സ്രഷ്ടാവിനെ അടുത്തറിയാം...
                 </div>
             </div>
 
             <!-- Action Buttons -->
-            <div class="d-flex flex-wrap align-items-center gap-3">
+            <div class="d-flex flex-wrap align-items-center gap-3 hero-cta-row">
                 {% if course.is_registration_open %}
-                    <a href="{% url 'course_register' slug=course.slug %}" class="btn btn-warning btn-lg rounded-pill px-4 py-2.5 fw-bold text-dark shadow">
-                        <i class="bi bi-pencil-square me-1"></i> ഇപ്പോൾ രജിസ്റ്റർ ചെയ്യുക (Register Now)
+                    <a href="{% url 'course_register' slug=course.slug %}" class="btn-register-glossy" aria-label="Register Now">
+                        <span class="reg-top">REGISTER</span>
+                        <span class="reg-bottom">NOW!</span>
                     </a>
                 {% else %}
                     <button class="btn btn-secondary btn-lg rounded-pill px-4 py-2.5" disabled>
                         <i class="bi bi-lock-fill me-1"></i> Registration Closed
                     </button>
                 {% endif %}
-                <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-25 px-3 py-2.5 rounded-pill fs-6 fw-bold">
+                <span class="badge fee-pill-wrap bg-white bg-opacity-10 text-white border border-white border-opacity-25 px-3 py-2.5 rounded-pill fs-6 fw-bold">
                     <i class="bi bi-book-half text-warning me-1"></i> ഫീസ്: ₹{{ course.fee|default:"500" }}/- (കിത്താബ് ഫ്രീ)
                 </span>
             </div>
@@ -193,8 +377,8 @@
 </div>
 
 <!-- 2. Author & Leadership Spotlight -->
-<div class="author-card p-4 p-md-5 mb-5 shadow-sm">
-    <div class="row align-items-center g-4">
+<div class="author-card p-3 p-md-5 mb-4 mb-md-5 shadow-sm">
+    <div class="row align-items-center g-3 g-md-4">
         <div class="col-md-auto text-center">
             <div class="rounded-circle d-inline-flex align-items-center justify-content-center shadow-sm" style="width: 82px; height: 82px; background: linear-gradient(135deg, #FEF3C7, #FDE68A); color: #92400E;">
                 <i class="bi bi-feather fs-1"></i>
@@ -227,7 +411,7 @@
         <p class="text-muted small mb-0">Key highlights &amp; enrollment details for this online dars</p>
     </div>
 
-    <div class="row g-4">
+    <div class="row g-3 g-md-4">
         <!-- Schedule -->
         <div class="col-md-6 col-lg-4">
             <div class="feature-tile shadow-xs">
@@ -309,33 +493,35 @@
 </div>
 
 <!-- 4. Registration Open CTA Banner -->
-<div class="cta-banner p-4 p-md-5 text-center mb-5 shadow">
-    <span class="badge bg-warning text-dark rounded-pill px-3 py-1.5 fw-bold mb-3">
+<div class="cta-banner p-3 p-md-5 text-center mb-5 shadow">
+    <span class="badge fee-pill-wrap bg-warning text-dark rounded-pill px-3 py-1.5 fw-bold mb-3">
         <i class="bi bi-megaphone-fill me-1"></i>
         {% if course.is_registration_open %}റെജിസ്ട്രേഷൻ ആരംഭിച്ചു (Registration Open){% else %}Registration Closed{% endif %}
     </span>
-    <h2 class="h3 fw-bold text-white font-ml-heading mb-2">
+    <h2 class="h4 h3-md fw-bold text-white font-ml-heading mb-2">
         രജിസ്റ്റർ ചെയ്യുവാൻ താഴെ കാണുന്ന ബട്ടൺ ക്ലിക്ക് ചെയ്യുക
     </h2>
-    <p class="text-white-50 mb-4 font-ml-body mx-auto" style="max-width: 620px; line-height: 1.8;">
+    <p class="text-white-50 mb-4 font-ml-body mx-auto small" style="max-width: 620px; line-height: 1.8;">
         മുൻകൂട്ടി ഫീസ് (₹{{ course.fee|default:"500" }}/- • കിത്താബ് ഫ്രീ) നൽകി രജിസ്റ്റർ ചെയ്യുന്നവർക്ക് മാത്രമാണ് ക്ലാസുകളിലേക്ക് പ്രവേശനം ലഭിക്കുക.
     </p>
-    <div class="d-flex flex-wrap justify-content-center align-items-center gap-3">
+    <div class="d-flex flex-wrap justify-content-center align-items-center gap-3 cta-actions-row">
         {% if course.is_registration_open %}
-            <a href="{% url 'course_register' slug=course.slug %}" class="btn btn-warning btn-lg rounded-pill px-5 py-2.5 fw-bold text-dark shadow">
-                <i class="bi bi-pencil-square me-1"></i> രജിസ്റ്റർ ചെയ്യുക (Register Now)
+            <a href="{% url 'course_register' slug=course.slug %}" class="btn-register-glossy" aria-label="Register Now">
+                <span class="reg-top">REGISTER</span>
+                <span class="reg-bottom">NOW!</span>
             </a>
         {% else %}
             <button class="btn btn-secondary btn-lg rounded-pill px-5 py-2.5" disabled>
                 <i class="bi bi-lock-fill me-1"></i> Registration Closed
             </button>
         {% endif %}
-        <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg rounded-pill px-4 py-2.5 fw-semibold">
+        <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg rounded-pill px-4 py-2 fw-semibold btn-secondary-cta">
             <i class="bi bi-box-arrow-in-right me-1"></i> Student Login
         </a>
-        <a href="https://wa.me/919544241067?text=Assalamu+alaikum+DMIC,+I+would+like+to+know+more+about+Does+the+Universe+Have+a+Creator+online+dars." target="_blank" class="btn btn-success btn-lg rounded-pill px-4 py-2.5 fw-semibold">
+        <a href="https://wa.me/919544241067?text=Assalamu+alaikum+DMIC,+I+would+like+to+know+more+about+Does+the+Universe+Have+a+Creator+online+dars." target="_blank" class="btn btn-success btn-lg rounded-pill px-4 py-2 fw-semibold btn-secondary-cta">
             <i class="bi bi-whatsapp me-1"></i> WhatsApp Help
         </a>
     </div>
+</div>
 </div>
 {% endblock %}

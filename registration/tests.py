@@ -728,3 +728,26 @@ class RegistrationEditTestCase(TestCase):
         other_resp = self.client.get(reverse('course_landing', kwargs={'slug': other_course.slug}))
         self.assertEqual(other_resp.status_code, 200)
         self.assertNotContains(other_resp, 'هل للكون من صانع')
+
+
+    def test_hero_courses_latest_first_max_five_and_more_link(self):
+        from registration.models import Course
+
+        # Create 6 active courses
+        for i in range(1, 7):
+            Course.objects.create(
+                title=f"Course {i}",
+                title_ml=f"കോഴ്സ് {i}",
+                slug=f"course-{i}",
+                code=f"C{i}",
+                is_active=True,
+                is_registration_open=True,
+            )
+
+        resp = self.client.get(reverse('home'))
+        self.assertEqual(resp.status_code, 200)
+        hero_courses = list(resp.context['hero_courses'])
+        self.assertEqual(len(hero_courses), 5)
+        self.assertEqual(hero_courses[0].slug, 'course-6')  # Latest on top
+        self.assertTrue(resp.context['has_more_courses'])
+        self.assertContains(resp, 'More Courses')

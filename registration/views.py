@@ -28,9 +28,12 @@ def home_view(request):
         return redirect('dashboard')
     courses = Course.objects.filter(is_active=True).order_by('order', 'id')
     total_courses = courses.count()
+    hero_courses = Course.objects.filter(is_active=True).order_by('-created_at', '-id')[:5]
     curriculum_classes = CourseClass.objects.all().order_by('order')[:8]
     return render(request, 'registration/home.html', {
         'courses': courses,
+        'hero_courses': hero_courses,
+        'has_more_courses': total_courses > 5,
         'total_courses': total_courses,
         'curriculum_classes': curriculum_classes,
     })

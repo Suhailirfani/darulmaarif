@@ -693,3 +693,38 @@ class RegistrationEditTestCase(TestCase):
         self.assertContains(resp, '/courses/new-nav-course/')
         self.assertContains(resp, 'All Courses (എല്ലാ കോഴ്സുകളും)')
         self.assertNotContains(resp, 'Hidden Inactive Course')
+
+
+    def test_creator_course_dedicated_landing_page(self):
+        from registration.models import Course
+
+        creator_course = Course.objects.create(
+            title="Does The Universe Have A Creator",
+            title_ml="ഈ പ്രപഞ്ചത്തിന് ഒരു സ്രഷ്ടാവുണ്ടോ ?",
+            slug="aqeeda",
+            code="HLKMS",
+            fee=500,
+            fee_details="₹500 (കിത്താബ് ഫ്രീ)",
+            is_active=True,
+            is_registration_open=True,
+        )
+        other_course = Course.objects.create(
+            title="Tajweed Basics",
+            title_ml="തജ്‌വീദ്",
+            slug="tajweed-basics",
+            code="TJW",
+            fee=400,
+            is_active=True,
+            is_registration_open=True,
+        )
+
+        resp = self.client.get(reverse('course_landing', kwargs={'slug': creator_course.slug}))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'هل للكون من صانع')
+        self.assertContains(resp, 'കോടമ്പുഴ ബാവ ഉസ്താദ്')
+        self.assertContains(resp, 'കിത്താബ് ഫ്രീ')
+        self.assertContains(resp, reverse('course_register', kwargs={'slug': 'aqeeda'}))
+
+        other_resp = self.client.get(reverse('course_landing', kwargs={'slug': other_course.slug}))
+        self.assertEqual(other_resp.status_code, 200)
+        self.assertNotContains(other_resp, 'هل للكون من صانع')

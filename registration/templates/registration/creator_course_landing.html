@@ -1,0 +1,341 @@
+{% extends 'registration/base.html' %}
+{% load static %}
+
+{% block title %}{{ course.title_ml|default:"ഈ പ്രപഞ്ചത്തിനൊരു സ്രഷ്ടാവ് ഉണ്ടോ?" }} - ദാറുൽ മആരിഫ് ഓൺലൈൻ{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&display=swap');
+
+    .creator-hero {
+        position: relative;
+        background: radial-gradient(circle at 80% 15%, #1E293B 0%, #0F172A 55%, #060914 100%);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 24px;
+        overflow: hidden;
+        color: #FFFFFF;
+        padding: 3.25rem 2.25rem;
+        box-shadow: 0 22px 48px -12px rgba(6, 9, 20, 0.55);
+    }
+    .creator-hero::before {
+        content: "هل للكون من صانع   هل للكون من صانع   هل للكون من صانع   هل للكون من صانع   هل للكون من صانع   هل للكون من صانع   هل للكون من صانع   هل للكون من صانع   هل للكون من صانع   هل للكون من صانع   هل للكون من صانع   هل للكون من صانع   هل للكون من صانع   هل للكون من صانع";
+        position: absolute;
+        top: -60%;
+        left: -40%;
+        width: 220%;
+        height: 220%;
+        font-family: 'Aref Ruqaa', 'Amiri', serif;
+        font-size: 2.35rem;
+        font-weight: 700;
+        color: rgba(212, 175, 55, 0.08);
+        transform: rotate(-14deg);
+        line-height: 2.5;
+        pointer-events: none;
+        text-align: center;
+        z-index: 0;
+    }
+    .creator-hero > * {
+        position: relative;
+        z-index: 1;
+    }
+    .arabic-title-main {
+        font-family: 'Aref Ruqaa', 'Amiri', serif;
+        font-size: clamp(2.2rem, 5vw, 3.6rem);
+        font-weight: 700;
+        color: #FDE68A;
+        text-shadow: 0 4px 20px rgba(212, 175, 55, 0.25);
+        line-height: 1.35;
+        direction: rtl;
+    }
+    .gold-pill {
+        background: rgba(212, 175, 55, 0.16);
+        border: 1px solid rgba(253, 230, 138, 0.4);
+        color: #FDE68A;
+    }
+    .question-quote-box {
+        background: rgba(255, 255, 255, 0.06);
+        border-left: 4px solid #D4AF37;
+        border-radius: 12px;
+        padding: 1.1rem 1.35rem;
+        backdrop-filter: blur(8px);
+    }
+    .book-mockup-card {
+        background: linear-gradient(160deg, #1E1B4B 0%, #0F172A 65%, #1E293B 100%);
+        border: 2px solid rgba(212, 175, 55, 0.55);
+        border-radius: 18px;
+        padding: 2rem 1.5rem;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 0 0 6px rgba(212, 175, 55, 0.08);
+        position: relative;
+        max-width: 310px;
+        margin: 0 auto;
+    }
+    .book-mockup-inner {
+        border: 1px solid rgba(253, 230, 138, 0.35);
+        border-radius: 12px;
+        padding: 1.75rem 1.25rem;
+    }
+    .feature-tile {
+        background: #FFFFFF;
+        border: 1px solid #E4E4E7;
+        border-radius: 18px;
+        padding: 1.5rem;
+        height: 100%;
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .feature-tile:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.12);
+        border-color: #D4AF37;
+    }
+    .feature-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+        margin-bottom: 0.9rem;
+    }
+    .author-card {
+        background: linear-gradient(135deg, #FFFDF7 0%, #FFFFFF 100%);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-left: 5px solid #B45309;
+        border-radius: 20px;
+    }
+    .cta-banner {
+        background: linear-gradient(135deg, #1E1B4B 0%, #4D0B5A 55%, #800040 100%);
+        border-radius: 22px;
+        color: #FFFFFF;
+        position: relative;
+        overflow: hidden;
+    }
+</style>
+
+<!-- 1. Hero Section -->
+<div class="creator-hero mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <a href="{% url 'home' %}{% if user.is_authenticated %}?browse=1{% endif %}" class="btn btn-sm btn-outline-light rounded-pill px-3">
+                    <i class="bi bi-arrow-left me-1"></i> All Courses
+                </a>
+                <span class="badge gold-pill rounded-pill px-3 py-2 small fw-semibold font-ml-body">
+                    <i class="bi bi-stars me-1"></i> പണ്ഡിതന്മാർക്കും പഠിതാക്കൾക്കും ഇതാ ഒരു സുവർണ്ണാവസരം
+                </span>
+            </div>
+
+            <div class="arabic-title-main mb-2">هل للكون من صانع</div>
+
+            <h1 class="h2 fw-bold text-white font-ml-heading mb-1" style="line-height: 1.35;">
+                {{ course.title_ml|default:"ഈ പ്രപഞ്ചത്തിനൊരു സ്രഷ്ടാവ് ഉണ്ടോ?" }}
+            </h1>
+            <p class="text-white-50 fw-semibold mb-4" style="font-size: 1.05rem;">
+                {{ course.title|default:"Does the Universe Have a Creator?" }}
+                {% if course.code %}<span class="badge bg-white bg-opacity-10 text-white-50 border border-white border-opacity-25 ms-2">{{ course.code }}</span>{% endif %}
+            </p>
+
+            <!-- Reflective Questions -->
+            <div class="question-quote-box mb-4 font-ml-body">
+                <p class="mb-2 text-white" style="font-size: 1.02rem; line-height: 1.9;">
+                    ഈ പ്രപഞ്ചത്തിനൊരു സ്രഷ്ടാവ് ഉണ്ടോ...?<br>
+                    ഉണ്ടെങ്കിൽ തന്നെ, അതാരാവണം...? എങ്ങനെയാവണം...?<br>
+                    അവന്റെ സൃഷ്ടി വൈഭവങ്ങൾ എന്തൊക്കെ...?
+                </p>
+                <div class="fw-bold" style="color: #FDE68A; font-size: 1.08rem;">
+                    <i class="bi bi-compass-fill me-1"></i> സ്രഷ്ടാവിനെ അടുത്തറിയാം...
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                {% if course.is_registration_open %}
+                    <a href="{% url 'course_register' slug=course.slug %}" class="btn btn-warning btn-lg rounded-pill px-4 py-2.5 fw-bold text-dark shadow">
+                        <i class="bi bi-pencil-square me-1"></i> ഇപ്പോൾ രജിസ്റ്റർ ചെയ്യുക (Register Now)
+                    </a>
+                {% else %}
+                    <button class="btn btn-secondary btn-lg rounded-pill px-4 py-2.5" disabled>
+                        <i class="bi bi-lock-fill me-1"></i> Registration Closed
+                    </button>
+                {% endif %}
+                <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-25 px-3 py-2.5 rounded-pill fs-6 fw-bold">
+                    <i class="bi bi-book-half text-warning me-1"></i> ഫീസ്: ₹{{ course.fee|default:"500" }}/- (കിത്താബ് ഫ്രീ)
+                </span>
+            </div>
+        </div>
+
+        <!-- Book / Poster Visual -->
+        <div class="col-lg-4 text-center">
+            {% if course.poster_image %}
+                <div class="p-3 bg-white bg-opacity-10 rounded-4 border border-white border-opacity-25 shadow-lg d-inline-block">
+                    <img src="{{ course.poster_image.url }}" alt="{{ course.title }}" class="img-fluid rounded-3 shadow" style="max-height: 310px;">
+                </div>
+            {% else %}
+                <div class="book-mockup-card text-center">
+                    <span class="badge bg-warning text-dark rounded-pill px-3 py-1 fw-bold position-absolute top-0 start-50 translate-middle shadow-sm">
+                        <i class="bi bi-gift-fill me-1"></i> കിത്താബ് ഫ്രീ
+                    </span>
+                    <div class="book-mockup-inner">
+                        <div class="small text-uppercase text-white-50 mb-2" style="letter-spacing: 1.5px;">DMIC Online Dars</div>
+                        <div class="arabic-title-main mb-2" style="font-size: 2rem;">هل للكون من صانع</div>
+                        <div class="fw-bold text-white font-ml-heading mb-1" style="font-size: 1.05rem;">പ്രപഞ്ചത്തിന് സൃഷ്ടാവുണ്ടോ?</div>
+                        <div class="small text-white-50 mb-3">Does the Universe Have a Creator?</div>
+                        <hr class="border-warning opacity-25 my-3">
+                        <div class="small text-warning fw-semibold font-ml-body" style="line-height: 1.6;">
+                            രചന &amp; നേതൃത്വം:<br>
+                            <span class="text-white fw-bold">ശൈഖുനാ ഖലമുൽ ഇസ്‌ലാം<br>കോടമ്പുഴ ബാവ ഉസ്താദ്</span>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- 2. Author & Leadership Spotlight -->
+<div class="author-card p-4 p-md-5 mb-5 shadow-sm">
+    <div class="row align-items-center g-4">
+        <div class="col-md-auto text-center">
+            <div class="rounded-circle d-inline-flex align-items-center justify-content-center shadow-sm" style="width: 82px; height: 82px; background: linear-gradient(135deg, #FEF3C7, #FDE68A); color: #92400E;">
+                <i class="bi bi-feather fs-1"></i>
+            </div>
+        </div>
+        <div class="col">
+            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3 py-1 small fw-bold mb-2">
+                <i class="bi bi-award-fill me-1"></i> 150+ ഗ്രന്ഥങ്ങളുടെ രചയിതാവ്
+            </span>
+            <h3 class="h4 fw-bold text-dark font-ml-heading mb-2">
+                ശൈഖുനാ ഖലമുൽ ഇസ്‌ലാം കോടമ്പുഴ ബാവ ഉസ്താദ് നേതൃത്വം നൽകുന്ന ഓൺലൈൻ ദർസ്
+            </h3>
+            <p class="text-secondary mb-2 font-ml-body" style="font-size: 1.04rem; line-height: 1.9;">
+                പ്രമുഖ പണ്ഡിതരുടെയും അനുവാചക ലോകത്തിന്റെയും ശ്രദ്ധ പിടിച്ചുപറ്റിയ <strong>150-ലധികം ഗ്രന്ഥങ്ങൾ</strong> രചിച്ച, അനുഗ്രഹീത തൂലികയുടെ ഉടമയായ ശൈഖുനാ ഖലമുൽ ഇസ്‌ലാം കോടമ്പുഴ ബാവ ഉസ്താദ് നേതൃത്വം നൽകുന്ന പ്രത്യേക ഓൺലൈൻ ദർസ്.
+            </p>
+            <p class="text-dark mb-0 font-ml-body" style="font-size: 1.04rem; line-height: 1.9;">
+                ഉസ്താദിന്റെ സ്വന്തം രചനയായ <strong style="color: #4d0b5a;">هل للكون من صانع</strong> (പ്രപഞ്ചത്തിന് സൃഷ്ടാവുണ്ടോ? — <em>Does the Universe Have a Creator?</em>) എന്ന വിഖ്യാത ഗ്രന്ഥത്തെ ആധാരമാക്കിയാണ് ക്ലാസുകൾ നടക്കുന്നത്.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- 3. Course Details & Highlights Grid -->
+<div class="mb-5">
+    <div class="text-center mb-4">
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1.5 small fw-bold text-uppercase mb-2">
+            Course Details
+        </span>
+        <h2 class="h3 fw-bold text-dark font-ml-heading mb-1">കോഴ്സ് വിവരങ്ങളും സവിശേഷതകളും</h2>
+        <p class="text-muted small mb-0">Key highlights &amp; enrollment details for this online dars</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Schedule -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-tile shadow-xs">
+                <div class="feature-icon" style="background: #EEF2FF; color: #4F46E5;">
+                    <i class="bi bi-calendar2-week-fill"></i>
+                </div>
+                <h5 class="fw-bold text-dark font-ml-heading mb-2">കോഴ്സ് കാലാവധി &amp; ക്ലാസുകൾ</h5>
+                <p class="text-secondary small mb-0 font-ml-body" style="line-height: 1.85;">
+                    ആഴ്ചയിൽ <strong>രണ്ടെണ്ണം വീതം</strong> മാസത്തിൽ <strong>8 ക്ലാസുകൾ</strong> ചിട്ടയായി നൽകുന്നതാണ്.
+                </p>
+            </div>
+        </div>
+
+        <!-- Fee & Free Kitab -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-tile shadow-xs">
+                <div class="feature-icon" style="background: #ECFDF5; color: #059669;">
+                    <i class="bi bi-book-fill"></i>
+                </div>
+                <h5 class="fw-bold text-dark font-ml-heading mb-2">കോഴ്സ് ഫീസ്: ₹{{ course.fee|default:"500" }}/- (കിത്താബ് ഫ്രീ)</h5>
+                <p class="text-secondary small mb-0 font-ml-body" style="line-height: 1.85;">
+                    മുൻകൂട്ടി ഫീസ് നൽകി രജിസ്റ്റർ ചെയ്തവർക്ക് മാത്രമാണ് കോഴ്സിൽ പഠിതാവാകാൻ സാധിക്കുക. പഠനത്തിനുള്ള <strong>കിത്താബ് സൗജന്യമായി</strong> ലഭിക്കുന്നതാണ്.
+                </p>
+            </div>
+        </div>
+
+        <!-- Eligibility -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-tile shadow-xs">
+                <div class="feature-icon" style="background: #FEF3C7; color: #D97706;">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <h5 class="fw-bold text-dark font-ml-heading mb-2">ഏത് പ്രായക്കാർക്കും പങ്കെടുക്കാം</h5>
+                <p class="text-secondary small mb-0 font-ml-body" style="line-height: 1.85;">
+                    പ്രായപരിധി ഇല്ലാതെ പണ്ഡിതന്മാർക്കും വിദ്യാർത്ഥികൾക്കും സാധാരണ പഠിതാക്കൾക്കും ഒരുപോലെ പങ്കെടുക്കാവുന്നതാണ്.
+                </p>
+            </div>
+        </div>
+
+        <!-- Certificate & Sanad -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-tile shadow-xs">
+                <div class="feature-icon" style="background: #FDF2F8; color: #BE185D;">
+                    <i class="bi bi-patch-check-fill"></i>
+                </div>
+                <h5 class="fw-bold text-dark font-ml-heading mb-2">സാക്ഷ്യപത്രവും പാരായണ സമ്മതവും</h5>
+                <p class="text-secondary small mb-0 font-ml-body" style="line-height: 1.85;">
+                    കോഴ്സ് പൂർത്തീകരിച്ചവർക്ക് <strong>സാക്ഷ്യപത്രവും</strong> ഗ്രന്ഥകാരനായ ഉസ്താദിൽ നിന്ന് തന്നെയുള്ള <strong>പാരായണ സമ്മതവും (ഇജാസത്ത്)</strong> നൽകുന്നതാണ്.
+                </p>
+            </div>
+        </div>
+
+        <!-- Private YouTube Video -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-tile shadow-xs">
+                <div class="feature-icon" style="background: #FEF2F2; color: #DC2626;">
+                    <i class="bi bi-youtube"></i>
+                </div>
+                <h5 class="fw-bold text-dark font-ml-heading mb-2">പ്രൈവറ്റ് യൂട്യൂബ് ക്ലാസുകൾ</h5>
+                <p class="text-secondary small mb-0 font-ml-body" style="line-height: 1.85;">
+                    ക്ലാസുകൾ <strong>പ്രൈവറ്റ് യൂട്യൂബ് വീഡിയോ</strong> മുഖേന നിങ്ങളുടെ സ്റ്റുഡന്റ് ഡാഷ്‌ബോർഡിൽ സൗകര്യപ്രദമായി കാണാവുന്നതാണ്.
+                </p>
+            </div>
+        </div>
+
+        <!-- Official WhatsApp Group -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-tile shadow-xs">
+                <div class="feature-icon" style="background: #F0FDF4; color: #16A34A;">
+                    <i class="bi bi-whatsapp"></i>
+                </div>
+                <h5 class="fw-bold text-dark font-ml-heading mb-2">ഓഫീഷ്യൽ വാട്സാപ്പ് ഗ്രൂപ്പ്</h5>
+                <p class="text-secondary small mb-0 font-ml-body" style="line-height: 1.85;">
+                    ക്ലാസ് അറിയിപ്പുകളും നിർദ്ദേശങ്ങളും ലഭിക്കുന്നതിനായി രജിസ്റ്റർ ചെയ്ത ശേഷം <strong>ഓൺലൈൻ ദർസ് ഓഫീഷ്യൽ വാട്സാപ്പ് ഗ്രൂപ്പിൽ</strong> ജോയിൻ ചെയ്യുക.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. Registration Open CTA Banner -->
+<div class="cta-banner p-4 p-md-5 text-center mb-5 shadow">
+    <span class="badge bg-warning text-dark rounded-pill px-3 py-1.5 fw-bold mb-3">
+        <i class="bi bi-megaphone-fill me-1"></i>
+        {% if course.is_registration_open %}റെജിസ്ട്രേഷൻ ആരംഭിച്ചു (Registration Open){% else %}Registration Closed{% endif %}
+    </span>
+    <h2 class="h3 fw-bold text-white font-ml-heading mb-2">
+        രജിസ്റ്റർ ചെയ്യുവാൻ താഴെ കാണുന്ന ബട്ടൺ ക്ലിക്ക് ചെയ്യുക
+    </h2>
+    <p class="text-white-50 mb-4 font-ml-body mx-auto" style="max-width: 620px; line-height: 1.8;">
+        മുൻകൂട്ടി ഫീസ് (₹{{ course.fee|default:"500" }}/- • കിത്താബ് ഫ്രീ) നൽകി രജിസ്റ്റർ ചെയ്യുന്നവർക്ക് മാത്രമാണ് ക്ലാസുകളിലേക്ക് പ്രവേശനം ലഭിക്കുക.
+    </p>
+    <div class="d-flex flex-wrap justify-content-center align-items-center gap-3">
+        {% if course.is_registration_open %}
+            <a href="{% url 'course_register' slug=course.slug %}" class="btn btn-warning btn-lg rounded-pill px-5 py-2.5 fw-bold text-dark shadow">
+                <i class="bi bi-pencil-square me-1"></i> രജിസ്റ്റർ ചെയ്യുക (Register Now)
+            </a>
+        {% else %}
+            <button class="btn btn-secondary btn-lg rounded-pill px-5 py-2.5" disabled>
+                <i class="bi bi-lock-fill me-1"></i> Registration Closed
+            </button>
+        {% endif %}
+        <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg rounded-pill px-4 py-2.5 fw-semibold">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Student Login
+        </a>
+        <a href="https://wa.me/919544241067?text=Assalamu+alaikum+DMIC,+I+would+like+to+know+more+about+Does+the+Universe+Have+a+Creator+online+dars." target="_blank" class="btn btn-success btn-lg rounded-pill px-4 py-2.5 fw-semibold">
+            <i class="bi bi-whatsapp me-1"></i> WhatsApp Help
+        </a>
+    </div>
+</div>
+{% endblock %}

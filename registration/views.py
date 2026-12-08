@@ -50,6 +50,15 @@ def course_landing_view(request, slug):
     if slug == 'al-mara':
         return al_mara_landing_view(request)
     course = get_object_or_404(Course, slug=slug, is_active=True)
+    is_creator_course = (
+        course.slug in ('aqeeda', 'does-the-universe-have-a-creator', 'hal-lil-kawni-min-sani')
+        or (course.code or '').upper() == 'HLKMS'
+        or 'universe' in (course.title or '').lower()
+        or 'സ്രഷ്ടാവ്' in (course.title_ml or '')
+        or 'സൃഷ്ടാവ്' in (course.title_ml or '')
+    )
+    if is_creator_course:
+        return render(request, 'registration/creator_course_landing.html', {'course': course})
     return render(request, 'registration/course_landing.html', {'course': course})
 
 @never_cache

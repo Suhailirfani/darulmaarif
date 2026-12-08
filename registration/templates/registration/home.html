@@ -34,6 +34,82 @@
         pointer-events: none;
     }
 
+    /* Subtle Ambient Hero Background Animation */
+    .hero-bg-anim {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 0;
+    }
+    .hero-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(60px);
+        opacity: 0.35;
+        will-change: transform;
+    }
+    .hero-orb-1 {
+        width: 340px;
+        height: 340px;
+        top: -90px;
+        left: -60px;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.65) 0%, transparent 70%);
+        animation: heroOrbDrift1 16s ease-in-out infinite alternate;
+    }
+    .hero-orb-2 {
+        width: 300px;
+        height: 300px;
+        bottom: -100px;
+        right: 8%;
+        background: radial-gradient(circle, rgba(13, 148, 136, 0.55) 0%, transparent 70%);
+        animation: heroOrbDrift2 20s ease-in-out infinite alternate;
+    }
+    .hero-orb-3 {
+        width: 220px;
+        height: 220px;
+        top: 25%;
+        left: 42%;
+        background: radial-gradient(circle, rgba(245, 158, 11, 0.25) 0%, transparent 70%);
+        animation: heroOrbDrift3 14s ease-in-out infinite alternate;
+    }
+    .hero-spark {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: #E0E7FF;
+        box-shadow: 0 0 8px 1px rgba(199, 210, 254, 0.75);
+        opacity: 0.2;
+        animation: heroTwinkle 5s ease-in-out infinite;
+    }
+    .hero-spark-1 { top: 18%; left: 16%; animation-delay: 0s; }
+    .hero-spark-2 { top: 34%; left: 48%; animation-delay: 1.3s; }
+    .hero-spark-3 { top: 72%; left: 28%; animation-delay: 2.6s; }
+    .hero-spark-4 { top: 22%; left: 78%; animation-delay: 0.8s; }
+    .hero-spark-5 { top: 68%; left: 64%; animation-delay: 3.4s; }
+    .hero-spark-6 { top: 46%; left: 88%; animation-delay: 2.1s; }
+
+    @keyframes heroOrbDrift1 {
+        0% { transform: translate(0, 0) scale(1); }
+        100% { transform: translate(45px, 30px) scale(1.12); }
+    }
+    @keyframes heroOrbDrift2 {
+        0% { transform: translate(0, 0) scale(1); }
+        100% { transform: translate(-40px, -30px) scale(1.1); }
+    }
+    @keyframes heroOrbDrift3 {
+        0% { transform: translate(0, 0) scale(0.95); }
+        100% { transform: translate(25px, -25px) scale(1.15); }
+    }
+    @keyframes heroTwinkle {
+        0%, 100% { opacity: 0.15; transform: scale(0.8); }
+        50% { opacity: 0.85; transform: scale(1.35); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .hero-orb, .hero-spark { animation: none !important; }
+    }
+
     .social-proof-pill {
         display: inline-flex;
         align-items: center;
@@ -287,6 +363,17 @@
 
 <!-- Full-Bleed Edge-to-Edge Hero Banner -->
 <div class="hero-fullbleed">
+    <div class="hero-bg-anim" aria-hidden="true">
+        <span class="hero-orb hero-orb-1"></span>
+        <span class="hero-orb hero-orb-2"></span>
+        <span class="hero-orb hero-orb-3"></span>
+        <span class="hero-spark hero-spark-1"></span>
+        <span class="hero-spark hero-spark-2"></span>
+        <span class="hero-spark hero-spark-3"></span>
+        <span class="hero-spark hero-spark-4"></span>
+        <span class="hero-spark hero-spark-5"></span>
+        <span class="hero-spark hero-spark-6"></span>
+    </div>
     <div class="container">
         <div class="row align-items-center g-4 position-relative z-1 py-md-2">
             <div class="col-lg-7">
